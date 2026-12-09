@@ -14,11 +14,35 @@ a:hover{color:var(--bordeaux2);text-decoration:underline;}
 .logo{font-size:1.7rem;letter-spacing:.18em;color:#8a5a44;font-weight:bold;}
 .logo span{color:var(--bordeaux);}
 .logo:hover{text-decoration:none;}
-.main-nav a{font-family:Arial,sans-serif;font-size:.92rem;color:#2b211d;}
-.cart-link{font-family:Arial,sans-serif;font-weight:bold;}
+/* Ligne 2 du header : categories sur une rangee propre, defilante sur mobile */
+.site-nav{background:#fff;border-top:1px solid var(--sand);}
+.site-nav .container{overflow-x:auto;scrollbar-width:none;}
+.site-nav .container::-webkit-scrollbar{display:none;}
+.site-nav a{font-family:Arial,sans-serif;font-size:.92rem;color:#2b211d;white-space:nowrap;
+  padding:.65rem .9rem;border-radius:.5rem;}
+.site-nav a:hover{background:var(--cream);text-decoration:none;color:var(--bordeaux);}
+
+/* Bouton compte (deroulant) : nom tronque proprement, jamais de retour a la ligne */
+.user-btn{background:#fff;border:1px solid var(--sand);border-radius:2rem;padding:.45rem 1rem;
+  font-family:Arial,sans-serif;font-size:.92rem;color:#2b211d;white-space:nowrap;}
+.user-btn:hover{background:var(--cream);border-color:var(--bordeaux2);color:var(--bordeaux);}
+.user-btn .user-name{display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;
+  vertical-align:bottom;font-weight:bold;}
+.dropdown-menu{border:1px solid var(--sand);border-radius:.8rem;padding:.4rem;}
+.dropdown-item{border-radius:.5rem;font-family:Arial,sans-serif;font-size:.92rem;}
+
+/* Panier : pastille bordeaux bien visible */
+.cart-link{font-family:Arial,sans-serif;font-weight:bold;background:var(--bordeaux);color:#fff;
+  padding:.5rem 1rem;border-radius:2rem;white-space:nowrap;}
+.cart-link:hover{background:var(--bordeaux2);color:#fff;text-decoration:none;}
+
+@media (max-width:576px){
+  .logo{font-size:1.35rem;}
+  .user-btn .user-name{max-width:85px;}
+}
 
 .hero{position:relative;border-radius:1rem;overflow:hidden;}
-.hero img{width:100%;height:440px;object-fit:cover;}
+.hero img,.hero video{width:100%;height:440px;object-fit:cover;display:block;}
 .hero .hero-text{position:absolute;left:2rem;bottom:2rem;background:rgba(255,255,255,.92);
   padding:1.4rem 1.8rem;border-radius:.8rem;max-width:520px;}
 .hero h1{font-size:2rem;color:var(--bordeaux);}

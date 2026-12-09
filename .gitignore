@@ -1,0 +1,2 @@
+# Secrets : la configuration mail reelle ne doit JAMAIS etre commitee
+config/mail.php

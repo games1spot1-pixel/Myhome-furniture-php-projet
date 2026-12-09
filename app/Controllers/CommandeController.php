@@ -30,19 +30,27 @@ class CommandeController extends Controller
             $model = new CommandeModel();
             $model->updateStatut($idCommande, 'validee', $dateLivraison);
             $commande    = $model->findById($idCommande);
-            $emailClient = $model->findWithClient($idCommande)['email_client'] ?? '';
+            $clientInfos = $model->findWithClient($idCommande);
+            $emailClient = $clientInfos['email_client'] ?? '';
+            $nomClient   = $clientInfos['nom_client'] ?? '';
         } catch (PDOException $e) {
             $this->flash('danger', 'Erreur lors de la validation.');
             $this->redirect('index.php?controller=commande&action=index');
         }
 
-        $sujet  = 'MyHome - Votre commande #' . $idCommande . ' est validee';
-        $corps  = "Bonjour,\n\nVotre commande #" . $idCommande . " (total : " . $commande['total'] . " DT) "
-                . "est validee. Livraison prevue le " . $dateLivraison . ".\n\nMerci de votre confiance !\nMyHome Furniture & Decor";
-        @mail($emailClient, $sujet, $corps); // sur WAMP sans serveur mail, le message s'affiche a l'admin (voir README)
-
-        $this->flash('success', 'Commande #' . $idCommande . ' validee. E-mail envoye a ' . $emailClient
-            . ' : livraison le ' . $dateLivraison . '.');
+        // Envoi SMTP reel (config/mail.php). Si le SMTP refuse ou n'est pas configure,
+        // la commande reste validee mais l'admin voit un avertissement honnete.
+        $envoye = Mailer::envoyerConfirmation(
+            $emailClient, $nomClient, $idCommande, (string) ($commande['total'] ?? ''), $dateLivraison
+        );
+        if ($envoye) {
+            $this->flash('success', 'Commande #' . $idCommande . ' validee. E-mail de confirmation envoye a '
+                . $emailClient . ' : livraison le ' . $dateLivraison . '.');
+        } else {
+            $this->flash('warning', 'Commande #' . $idCommande . ' validee, mais e-mail NON envoye a '
+                . $emailClient . ' (SMTP absent ou refuse : verifier config/mail.php). Livraison le '
+                . $dateLivraison . '.');
+        }
         $this->redirect('index.php?controller=commande&action=index');
     }
 

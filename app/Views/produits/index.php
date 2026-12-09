@@ -1,38 +1,19 @@
 <?php // app/Views/produits/index.php -- Vue : uniquement de l'affichage (aucun SQL, aucun $_POST) ?>
 
-<!-- Hero (inspire de homycasa.com : "Home for Christmas, at Black Friday Prices") -->
+<!-- Hero video (remplace les anciennes images) : lecture automatique, muette, en boucle -->
 <section class="hero mb-4">
-  <img src="assets/img/hero-living.jpg" alt="Salon lumineux avec canape et plantes">
+  <video autoplay muted loop playsinline preload="auto"
+         poster="assets/img/hero-living.jpg"
+         aria-label="Video de presentation de la boutique">
+    <source src="assets/video/myhome.mp4" type="video/mp4">
+  </video>
   <div class="hero-text">
-    <h1>Home for Christmas, at Black Friday Prices</h1>
-    <p>Shop sofas, dining and bedroom favorites — sale applied at checkout.</p>
-    <a class="btn btn-dark" href="index.php?controller=produit&amp;action=index&amp;categorie=1">Shop Sofas &amp; Sectionals</a>
+    <h1>Notre Catalogue</h1>
+    <p>Découvrez nos produits pour votre maison.</p>
   </div>
 </section>
 
-<!-- Tuiles categories (comme les sections homycasa) -->
-<div class="row g-3 mb-5">
-  <div class="col-md-4">
-    <a class="cat-tile" href="index.php?controller=produit&amp;action=index&amp;categorie=1">
-      <img src="assets/img/cat-sofa.jpg" alt="Canapes">
-      <span class="tile-label">Sofas &amp; Sectionals — Save up to $1200</span>
-    </a>
-  </div>
-  <div class="col-md-4">
-    <a class="cat-tile" href="index.php?controller=produit&amp;action=index&amp;categorie=2">
-      <img src="assets/img/cat-dining.jpg" alt="Salle a manger">
-      <span class="tile-label">Dining Chairs — Extra 15% Off</span>
-    </a>
-  </div>
-  <div class="col-md-4">
-    <a class="cat-tile" href="index.php?controller=produit&amp;action=index&amp;categorie=3">
-      <img src="assets/img/cat-bathroom.jpg" alt="Salle de bain">
-      <span class="tile-label">Bed &amp; Bath — Save up to 41%</span>
-    </a>
-  </div>
-</div>
-
-<h2 class="section-title">Year-End Clearance Finds</h2>
+<h2 class="section-title">Nos produits</h2>
 
 <!-- Barre de recherche : filtre AJAX sans recharger la page (cours AJAX Partie B) -->
 <div class="toolbar mb-4">

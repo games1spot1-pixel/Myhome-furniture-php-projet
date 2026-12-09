@@ -13,36 +13,51 @@
 <div class="topbar text-center">Christmas Sale : Spend more, save up to 15% at checkout. &nbsp;|&nbsp; Bienvenue ! Vous avez effectue <?= $nbVisites ?> visite(s)</div>
 
 <header class="site-header sticky-top">
-  <div class="container d-flex align-items-center justify-content-between py-2">
-    <a class="logo" href="index.php?controller=produit&amp;action=index">MY<span>HOME</span></a>
+  <!-- Ligne 1 : logo + compte + panier -->
+  <div class="container d-flex align-items-center justify-content-between gap-3 py-2">
+    <a class="logo flex-shrink-0" href="index.php?controller=produit&amp;action=index">MY<span>HOME</span></a>
 
-    <nav class="d-none d-lg-flex gap-3 main-nav">
+    <div class="d-flex align-items-center gap-2 gap-md-3">
+      <?php if (!empty($utilisateur)): ?>
+        <!-- Compte connecte : un seul bouton deroulant, le reste est dedans -->
+        <div class="dropdown">
+          <button class="btn user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            Bonjour, <span class="user-name"><?= $utilisateur['nom'] ?></span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <?php if ($utilisateur['role'] === 'admin'): ?>
+              <li><h6 class="dropdown-header">Administration</h6></li>
+              <li><a class="dropdown-item" href="index.php?controller=commande&amp;action=index">Suivi des commandes</a></li>
+              <li><a class="dropdown-item" href="index.php?controller=categorie&amp;action=index">Gestion des categories</a></li>
+              <li><a class="dropdown-item" href="index.php?controller=produit&amp;action=form">Nouveau produit</a></li>
+              <li><hr class="dropdown-divider"></li>
+            <?php else: ?>
+              <li><a class="dropdown-item" href="index.php?controller=commande&amp;action=mesCommandes">Mes commandes</a></li>
+              <li><hr class="dropdown-divider"></li>
+            <?php endif; ?>
+            <li><a class="dropdown-item" href="index.php?controller=auth&amp;action=logout">Deconnexion</a></li>
+          </ul>
+        </div>
+      <?php else: ?>
+        <a class="btn user-btn" href="index.php?controller=auth&amp;action=loginForm">Sign in / Register</a>
+      <?php endif; ?>
+
+      <a class="cart-link" href="index.php?controller=panier&amp;action=index">
+        Panier <span id="panierNb" class="badge bg-warning text-dark"><?= $panierNb ?></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Ligne 2 : navigation par categories -->
+  <nav class="site-nav">
+    <div class="container d-flex">
       <a href="index.php?controller=produit&amp;action=index">New</a>
       <a class="text-danger fw-bold" href="index.php?controller=produit&amp;action=index&amp;promo=1">Sale</a>
       <?php foreach ($categoriesMenu as $cat): ?>
         <a href="index.php?controller=produit&amp;action=index&amp;categorie=<?= $cat['code'] ?>"><?= $cat['nom'] ?></a>
       <?php endforeach; ?>
-    </nav>
-
-    <div class="d-flex align-items-center gap-3">
-      <?php if (!empty($utilisateur)): ?>
-        <span class="d-none d-md-inline">Bonjour <strong><?= $utilisateur['nom'] ?></strong></span>
-        <?php if ($utilisateur['role'] === 'admin'): ?>
-          <a href="index.php?controller=commande&amp;action=index">Commandes</a>
-          <a href="index.php?controller=categorie&amp;action=index">Categories</a>
-          <a href="index.php?controller=produit&amp;action=form">+ Produit</a>
-        <?php else: ?>
-          <a href="index.php?controller=commande&amp;action=mesCommandes">Mes commandes</a>
-        <?php endif; ?>
-        <a href="index.php?controller=auth&amp;action=logout">Deconnexion</a>
-      <?php else: ?>
-        <a href="index.php?controller=auth&amp;action=loginForm">Sign in / Register</a>
-      <?php endif; ?>
-      <a class="cart-link" href="index.php?controller=panier&amp;action=index">
-        Panier <span id="panierNb" class="badge bg-dark"><?= $panierNb ?></span>
-      </a>
     </div>
-  </div>
+  </nav>
 </header>
 
 <main class="container py-4">

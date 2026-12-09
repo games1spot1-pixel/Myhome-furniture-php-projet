@@ -13,8 +13,9 @@ pour le projet GI2 « Techniques et Langages Internet 2 » (ENIS, 2026/2027).
 > source n'a ete copie** — tout le code ci-dessous est ecrit dans le style du cours.
 > Les photos produits viennent du CDN homycasa mais sont **localisees et compressees**
 > dans `public/assets/img/produits/` (~53 Ko/image, total ~746 Ko au lieu de ~1,6 Mo
-> en distant — une URL distante etait meme passee en 404). Le hero/tuiles vient de la
-> video fournie (`awDZcGAj.mp4`, frames extraites dans `public/assets/img/`).
+> en distant — une URL distante etait meme passee en 404). Le hero est la video
+> fournie (`awDZcGAj.mp4`, compressee dans `public/assets/video/myhome.mp4`),
+> lue en autoplay muet en boucle avec l'image du salon en poster.
 
 ## Installation (WAMP)
 
@@ -47,6 +48,7 @@ public/index.php             CONTROLEUR FRONTAL (unique point d'entree)
 public/assets/css/style.css  theme bordeaux/creme + Bootstrap 5 (CDN)
 app/init.php                 session_start() + cookie nbvisites + autoloading (spl_autoload_register)
 app/Database.php             PDO Singleton (connexion unique)
+app/Mailer.php + app/mailer/ envoi SMTP reel (PHPMailer) via config/mail.php (gitignore)
 app/Models/Model.php         classe mere (PDO preparee une fois)
 app/Models/ProduitModel.php     findAllWithCategorie(), findById(), search(), save(), delete()
 app/Models/CategorieModel.php   findAll(), findById(), save(), delete()
@@ -79,7 +81,7 @@ URL homogenes : `index.php?controller=produit&action=index`
 | Requetes preparees (Ch.3) | `ProduitModel::search/findById/save`, `UtilisateurModel::findByEmail`, … (`prepare()` + `execute([...])`, `?` ou `:nom`) | « La requete est compilee avant l'ajout des donnees : impossible d'injecter du SQL. » |
 | MVC + controleur frontal + autoloading (Ch.4) | `public/index.php`, `app/init.php` (`spl_autoload_register`), `Controller::render()` (`extract`) | « Un seul point d'entree, liste blanche des controleurs, vues = affichage seulement. » |
 | AJAX / API JSON (Ch.5, Partie B) | `ProduitController::api()` (`header('Content-Type: application/json')` + `echo json_encode(...)`), script dans `Views/produits/index.php` (`fetch`, `await`, `response.ok`, `response.json()`, template literals, `innerHTML`) | « Filtre categorie + recherche + promo sans recharger la page ; le badge panier se met a jour en AJAX aussi. » |
-| Back Office | `requireAdmin()` + `produit/form`, `categorie/*`, `commande/index` + `valider()` | « Valider une commande = statut + date de livraison + `mail()` au client. » |
+| Back Office | `requireAdmin()` + `produit/form`, `categorie/*`, `commande/index` + `valider()` | « Valider une commande = statut + date de livraison + e-mail SMTP reel au client (`Mailer::envoyerConfirmation`). » |
 
 ## Fonctions realisees (grille d'evaluation)
 
@@ -91,14 +93,17 @@ URL homogenes : `index.php?controller=produit&action=index`
   montants, total, vider), passage de commande, historique « Mes commandes ».
 - **Code (3 pts)** : MVC strict, PDO requetes preparees, sessions, cookies, AJAX/JSON.
 - **Plus** : UML dans `docs/UML.md`, script de demo dans `docs/DEMO.md`,
-  design homycasa-like (hero, tuiles, badges promo).
+  design homycasa-like (hero video, badges promo).
 
 ## Limites connues (a assumer a l'oral)
 
-- **E-mail** : `mail()` est appele a la validation, mais WAMP/windows n'a pas de
-  serveur SMTP → sur cette machine, le contenu de l'e-mail s'affiche en message
-  flash a l'admin (« E-mail envoye a … : livraison le … »). En production, brancher
-  un SMTP/PHPMailer.
+- **E-mail (SMTP reel)** : a la validation, `app/Mailer.php` (PHPMailer dans
+  `app/mailer/`) envoie un vrai e-mail via le SMTP configure dans
+  `config/mail.php` — **fichier local ignore par git** (`.gitignore`), modele dans
+  `config/mail.example.php` : copier le modele, remplir `host/port/encryption/
+  username/password` avec un **mot de passe d'application** SMTP de l'expediteur.
+  Sans configuration complete, la commande est validee mais l'admin voit un
+  avertissement « e-mail NON envoye » (aucun faux succes affiche).
 - **Photos produits** : images du CDN homycasa telechargees, compressees en JPEG
   700px et stockees dans `public/assets/img/produits/p{code}.jpg` (champ `photo`,
   chargees en `loading="lazy"`). Pour la version finale, utilisez vos propres
