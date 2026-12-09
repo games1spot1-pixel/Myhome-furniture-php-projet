@@ -28,7 +28,7 @@ class CommandeController extends Controller
 
         try {
             $model = new CommandeModel();
-            $model->updateStatut($idCommande, 'validee', $dateLivraison);
+            $model->updateStatut($idCommande, 'validée', $dateLivraison);
             $commande    = $model->findById($idCommande);
             $clientInfos = $model->findWithClient($idCommande);
             $emailClient = $clientInfos['email_client'] ?? '';
@@ -44,20 +44,20 @@ class CommandeController extends Controller
             $emailClient, $nomClient, $idCommande, (string) ($commande['total'] ?? ''), $dateLivraison
         );
         if ($envoye) {
-            $this->flash('success', 'Commande #' . $idCommande . ' validee. E-mail de confirmation envoye a '
+            $this->flash('success', 'Commande #' . $idCommande . ' validée. E-mail de confirmation envoyé à '
                 . $emailClient . ' : livraison le ' . $dateLivraison . '.');
         } else {
-            $this->flash('warning', 'Commande #' . $idCommande . ' validee, mais e-mail NON envoye a '
-                . $emailClient . ' (SMTP absent ou refuse : verifier config/mail.php). Livraison le '
+            $this->flash('warning', 'Commande #' . $idCommande . ' validée, mais e-mail NON envoyé à '
+                . $emailClient . ' (SMTP absent ou refusé : vérifiez config/mail.php). Livraison le '
                 . $dateLivraison . '.');
         }
         $this->redirect('index.php?controller=commande&action=index');
     }
 
-    // GET index.php?controller=commande&action=mesCommandes -- Front (client connecte)
+    // GET index.php?controller=commande&action=mesCommandes -- Front (client connecte uniquement, pas l'admin)
     public function mesCommandes(): void
     {
-        $this->requireLogin();
+        $this->requireClient();
         $this->render('commandes/mes', [
             'title'     => 'Mes commandes',
             'commandes' => (new CommandeModel())->findByClient((int) $_SESSION['utilisateur']['id']),

@@ -1,10 +1,10 @@
 <?php // app/Views/categories/index.php -- Back Office ?>
 <div class="d-flex justify-content-between align-items-center">
-  <h1 class="section-title">Gestion des categories</h1>
+  <h1 class="section-title">Gestion des catégories</h1>
   <form action="index.php" method="get">
     <input type="hidden" name="controller" value="categorie">
     <input type="hidden" name="action" value="form">
-    <button class="btn btn-dark" type="submit">+ Nouvelle categorie</button>
+    <button class="btn btn-dark" type="submit">+ Nouvelle catégorie</button>
   </form>
 </div>
 
@@ -21,7 +21,7 @@
           <input type="hidden" name="controller" value="categorie">
           <input type="hidden" name="action" value="form">
           <input type="hidden" name="code" value="<?= $cat['code'] ?>">
-          <button class="btn btn-warning btn-sm" type="submit">Editer</button>
+          <button class="btn btn-warning btn-sm" type="submit">Éditer</button>
         </form>
         <form action="index.php" method="post" class="d-inline" onsubmit="return confirm('Supprimer cette categorie ?')">
           <input type="hidden" name="controller" value="categorie">

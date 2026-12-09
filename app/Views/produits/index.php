@@ -19,7 +19,7 @@
 <div class="toolbar mb-4">
   <div class="row g-3 align-items-end">
     <div class="col-md-4">
-      <label class="form-label" for="selCategorie">Categorie</label>
+      <label class="form-label" for="selCategorie">Catégorie</label>
       <select id="selCategorie" class="form-select" onchange="chercherProduits()">
         <option value="0">Toutes les categories</option>
         <?php foreach ($categories as $cat): ?>
@@ -31,7 +31,7 @@
     </div>
     <div class="col-md-5">
       <label class="form-label" for="txtRecherche">Rechercher un produit</label>
-      <input id="txtRecherche" class="form-control" type="text" placeholder="Ex : sofa, velvet, bed..."
+      <input id="txtRecherche" class="form-control" type="text" placeholder="Ex : canapé, velours, lit..."
              oninput="chercherProduits()">
     </div>
     <div class="col-md-3 form-check ps-5 pb-2">
@@ -55,27 +55,29 @@
           <span class="cat-name"><?= $p['nom_categorie'] ?></span>
           <a class="designation" href="index.php?controller=produit&amp;action=detail&amp;code=<?= $p['code'] ?>"><?= $p['designation'] ?></a>
           <div><span class="price"><?= $p['prix'] ?> DT</span></div>
+          <?php if (empty($utilisateur) || $utilisateur['role'] !== 'admin'): ?>
           <form class="form-ajout mt-auto" action="index.php" method="post">
             <input type="hidden" name="controller" value="panier">
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="code" value="<?= $p['code'] ?>">
             <button class="btn btn-add" type="submit" <?= $p['qte'] <= 0 ? 'disabled' : '' ?>>
-              <?= $p['qte'] <= 0 ? 'Stock epuise' : 'Add to cart' ?>
+              <?= $p['qte'] <= 0 ? 'Rupture de stock' : 'Ajouter au panier' ?>
             </button>
           </form>
+          <?php endif; ?>
           <?php if (!empty($utilisateur) && $utilisateur['role'] === 'admin'): ?>
             <div class="d-flex gap-2">
               <form action="index.php" method="get">
                 <input type="hidden" name="controller" value="produit">
                 <input type="hidden" name="action" value="form">
                 <input type="hidden" name="code" value="<?= $p['code'] ?>">
-                <button class="btn btn-warning btn-sm" type="submit">Editer</button>
+                <button class="btn btn-warning btn-sm" type="submit">Éditer</button>
               </form>
               <form action="index.php" method="post" onsubmit="return confirm('Supprimer ce produit ?')">
                 <input type="hidden" name="controller" value="produit">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="code" value="<?= $p['code'] ?>">
-                <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+                <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
               </form>
             </div>
           <?php endif; ?>
@@ -105,15 +107,24 @@ function afficherProduits(produits) {
                 <input type="hidden" name="controller" value="produit">
                 <input type="hidden" name="action" value="form">
                 <input type="hidden" name="code" value="${p.code}">
-                <button class="btn btn-warning btn-sm" type="submit">Editer</button>
+                <button class="btn btn-warning btn-sm" type="submit">Éditer</button>
               </form>
               <form action="index.php" method="post" onsubmit="return confirm('Supprimer ce produit ?')">
                 <input type="hidden" name="controller" value="produit">
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="code" value="${p.code}">
-                <button class="btn btn-danger btn-sm" type="submit">Suppr.</button>
+                <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
               </form>
             </div>` : "";
+        const boutonAjout = admin ? "" : `
+              <form class="form-ajout mt-auto" action="index.php" method="post">
+                <input type="hidden" name="controller" value="panier">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="code" value="${p.code}">
+                <button class="btn btn-add" type="submit" ${p.qte <= 0 ? 'disabled' : ''}>
+                  ${p.qte <= 0 ? 'Rupture de stock' : 'Ajouter au panier'}
+                </button>
+              </form>`;
         cartes += `
         <div class="col-sm-6 col-lg-3">
           <article class="product-card">
@@ -125,14 +136,7 @@ function afficherProduits(produits) {
               <span class="cat-name">${echapper(p.nom_categorie)}</span>
               <a class="designation" href="index.php?controller=produit&action=detail&code=${p.code}">${echapper(p.designation)}</a>
               <div><span class="price">${p.prix} DT</span></div>
-              <form class="form-ajout mt-auto" action="index.php" method="post">
-                <input type="hidden" name="controller" value="panier">
-                <input type="hidden" name="action" value="add">
-                <input type="hidden" name="code" value="${p.code}">
-                <button class="btn btn-add" type="submit" ${p.qte <= 0 ? 'disabled' : ''}>
-                  ${p.qte <= 0 ? 'Stock epuise' : 'Add to cart'}
-                </button>
-              </form>
+              ${boutonAjout}
               ${boutonAdmin}
             </div>
           </article>

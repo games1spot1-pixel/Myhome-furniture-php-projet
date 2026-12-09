@@ -7,7 +7,7 @@ class CategorieController extends Controller
     {
         $this->requireAdmin();
         $this->render('categories/index', [
-            'title'      => 'Gestion des categories',
+            'title'      => 'Gestion des catégories',
             'categories' => (new CategorieModel())->findAll(),
         ]);
     }
@@ -21,7 +21,7 @@ class CategorieController extends Controller
             $categorie = (new CategorieModel())->findById((int) $_GET['code']);
         }
         $this->render('categories/form', [
-            'title'     => $categorie ? 'Modifier une categorie' : 'Ajouter une categorie',
+            'title'     => $categorie ? 'Modifier une catégorie' : 'Ajouter une catégorie',
             'categorie' => $categorie,
         ]);
     }
@@ -37,14 +37,14 @@ class CategorieController extends Controller
             'description' => trim($_POST['description'] ?? ''),
         ];
         if ($data['nom'] === '') {
-            $this->flash('danger', 'Le nom de la categorie est obligatoire.');
+            $this->flash('danger', 'Le nom de la catégorie est obligatoire.');
             $this->redirect('index.php?controller=categorie&action=form');
         }
         try {
             (new CategorieModel())->save($data);
-            $this->flash('success', 'Categorie enregistree avec succes.');
+            $this->flash('success', 'Catégorie enregistrée avec succès.');
         } catch (PDOException $e) {
-            $this->flash('danger', 'Erreur lors de l enregistrement.');
+            $this->flash('danger', "Erreur lors de l'enregistrement.");
         }
         $this->redirect('index.php?controller=categorie&action=index');
     }
@@ -56,9 +56,9 @@ class CategorieController extends Controller
         $this->requirePost();
         try {
             (new CategorieModel())->delete((int) ($_POST['code'] ?? 0));
-            $this->flash('success', 'Categorie supprimee.');
+            $this->flash('success', 'Catégorie supprimée.');
         } catch (PDOException $e) {
-            $this->flash('danger', 'Impossible de supprimer : des produits appartiennent a cette categorie.');
+            $this->flash('danger', 'Impossible de supprimer : des produits appartiennent à cette catégorie.');
         }
         $this->redirect('index.php?controller=categorie&action=index');
     }

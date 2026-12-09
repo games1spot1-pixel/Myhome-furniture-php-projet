@@ -63,11 +63,11 @@ class Mailer
 
             $mail->setFrom($cfg['from_email'], $cfg['from_name']);
             $mail->addAddress($emailClient, $nomClient);
-            $mail->Subject = 'MyHome - Votre commande #' . $idCommande . ' est validee';
+            $mail->Subject = 'MyHome - Votre commande #' . $idCommande . ' est validée';
             $mail->Body = "Bonjour " . $nomClient . ",\n\n"
-                . "Votre commande #" . $idCommande . " (total : " . $total . " DT) est validee.\n"
-                . "Livraison prevue le " . $dateLivraison . ".\n\n"
-                . "Merci de votre confiance !\nMyHome Furniture & Decor";
+                . "Votre commande #" . $idCommande . " (total : " . $total . " DT) est validée.\n"
+                . "Livraison prévue le " . $dateLivraison . ".\n\n"
+                . "Merci de votre confiance !\nMyHome Meubles & Décoration";
 
             return $mail->send();
         } catch (MailException $e) {

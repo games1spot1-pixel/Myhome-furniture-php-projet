@@ -72,4 +72,5 @@ a:hover{color:var(--bordeaux2);text-decoration:underline;}
 .site-footer{background:var(--bordeaux);color:#f3e7dd;font-family:Arial,sans-serif;}
 .site-footer a{color:#f3e7dd;}
 .toolbar{background:#fff;border:1px solid #e8ddcf;border-radius:.8rem;padding:1rem;font-family:Arial,sans-serif;}
+.remise-box{background:#fff;border:2px solid var(--bordeaux);border-radius:.8rem;padding:1rem 1.2rem;font-family:Arial,sans-serif;max-width:560px;}
 .detail-img{width:100%;border-radius:1rem;object-fit:cover;max-height:520px;background:var(--sand);}

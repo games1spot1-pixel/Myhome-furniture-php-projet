@@ -5,7 +5,8 @@
 --    categorie(code, nom, description)
 --    produit(code, designation, prix, qte, code_categorie, photo, disponible, promotion)
 --  Import : phpMyAdmin > Importer ce fichier   -- OU --
---           mysql -u root < database.sql
+--           mysql --default-character-set=utf8mb4 -u root < database.sql
+--  (charset explicite indispensable sous Windows, sinon les accents sont corrompus)
 --  Comptes de demonstration :
 --    admin  : admin@myhome.tn  / admin123   (Back Office)
 --    client : client@myhome.tn / client123  (Front Office)
@@ -51,9 +52,10 @@ CREATE TABLE commande (
     id_commande    INT AUTO_INCREMENT PRIMARY KEY,
     id_client      INT NOT NULL,
     date_commande  DATE NOT NULL,
-    statut         VARCHAR(30) NOT NULL DEFAULT 'en attente',  -- en attente / validee / livree
+    statut         VARCHAR(30) NOT NULL DEFAULT 'en attente',  -- en attente / validée / livrée
     date_livraison DATE NULL,
-    total          DECIMAL(10,2) NOT NULL,
+    total          DECIMAL(10,2) NOT NULL,   -- montant apres remise Black Friday
+    remise         DECIMAL(10,2) NOT NULL DEFAULT 0,  -- montant de la remise accordee
     CONSTRAINT fk_commande_client FOREIGN KEY (id_client)
         REFERENCES utilisateur(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -72,43 +74,43 @@ CREATE TABLE ligne_commande (
 
 -- ---------------- Categories ----------------
 INSERT INTO categorie (nom, description) VALUES
- ('Canapes & Fauteuils', 'Sectionals, modular sofas and armchairs for the living room'),
- ('Salle a manger',      'Dining chairs, bar stools, kitchen islands and dining sets'),
- ('Chambre',             'Bed frames, nightstands and bedroom furniture'),
- ('Salle de bain',       'Vanities, mirrors and bathroom cabinets'),
- ('Bureau',              'Office chairs, desks and home-office furniture'),
- ('Meuble & Deco',       'TV stands, sideboards, nesting tables and storage');
+ ('Canapés & Fauteuils', 'Canapés modulaires, sectionnels et fauteuils pour le salon'),
+ ('Salle à manger',      'Chaises, tabourets de bar, îlots de cuisine et ensembles à manger'),
+ ('Chambre',             'Cadres de lit, tables de chevet et mobilier de chambre'),
+ ('Salle de bain',       'Meubles-lavabos, miroirs et rangements de salle de bain'),
+ ('Bureau',              'Chaises de bureau, bureaux et mobilier de bureau'),
+ ('Meubles & Déco',      'Meubles TV, buffets, tables gigognes et rangement');
 
 -- ---------------- Produits ----------------
 -- prix = prix promo affiche, qte = stock, disponible/promo = 1/0
 INSERT INTO produit (designation, prix, qte, code_categorie, photo, disponible, promotion) VALUES
- ('Racine 116" Corduroy Modular Sectional Sofa with Ottoman', 1099.00, 6, 1,
+ ('Canapé sectionnel modulaire Racine en velours côtelé avec ottomane', 1099.00, 6, 1,
   'assets/img/produits/p1.jpg', 1, 1),
- ('Tacoma 99" L-Shape Sectional Sofa with Curved Chaise', 639.00, 8, 1,
+ ('Canapé sectionnel Tacoma en L avec chaise longue incurvée', 639.00, 8, 1,
   'assets/img/produits/p2.jpg', 1, 1),
- ('Chelsea 107" Tufted Chenille L-Shaped Modular Sofa with Ottoman', 729.00, 5, 1,
+ ('Canapé sectionnel modulaire Chelsea en L capitonné en tissu chenille avec ottomane', 729.00, 5, 1,
   'assets/img/produits/p3.jpg', 1, 0),
- ('Ann High Back Upholstered Dining Chairs Set of 4', 129.00, 14, 2,
+ ('Chaises de salle à manger Ann capitonnées à dossier haut (jeu de 4)', 129.00, 14, 2,
   'assets/img/produits/p4.jpg', 1, 1),
- ('HASEEB 26" Swivel Counter Height Bar Stools Set of 2', 169.00, 20, 2,
+ ('Tabourets de bar pivotants Haseeb 26" en tissu (jeu de 2)', 169.00, 20, 2,
   'assets/img/produits/p5.jpg', 1, 0),
- ('Charlton 26" Swivel Bar Stools with Walnut Legs Set of 2', 169.00, 12, 2,
+ ('Tabourets de bar pivotants Charlton 26" aux pieds en métal noyer (jeu de 2)', 169.00, 12, 2,
   'assets/img/produits/p6.jpg', 1, 1),
- ('Alcamo 54" Kitchen Island with Storage Cabinets and Spice Rack', 239.00, 4, 2,
+ ('Îlot de cuisine Alcamo 54" avec placards et porte-épices', 239.00, 4, 2,
   'assets/img/produits/p7.jpg', 1, 0),
- ('Adelia Queen Solid Bamboo Platform Bed with Slatted Headboard', 279.00, 9, 3,
+ ('Lit double Adelia en bambou massif à lattes avec tête et pied de lit', 279.00, 9, 3,
   'assets/img/produits/p8.jpg', 1, 1),
- ('Alise King Low-Profile Upholstered Platform Bed', 449.00, 3, 3,
+ ('Lit king size Alise bas capitonné avec tête de lit boutonnée', 449.00, 3, 3,
   'assets/img/produits/p9.jpg', 1, 1),
- ('Aina 22" Rattan Nightstand with Drawer and Open Shelf', 79.00, 25, 3,
+ ('Table de chevet Aina 22" en rotin avec tiroir et étagère ouverte', 79.00, 25, 3,
   'assets/img/produits/p10.jpg', 1, 0),
- ('Vanite salle de bain moderne avec miroir oval', 549.00, 4, 4,
+ ('Vanité de salle de bain moderne avec miroir ovale', 549.00, 4, 4,
   'assets/img/produits/p11.jpg', 1, 1),
- ('Alintoner 25.6" Adjustable Beige Office Chair', 89.00, 30, 5,
+ ('Chaise de bureau Alintoner réglable beige', 89.00, 30, 5,
   'assets/img/produits/p12.jpg', 1, 1),
- ('Amsterdam 78" Wood Mid-Century Modern TV Stand', 279.00, 7, 6,
+ ('Meuble TV Amsterdam 78" en bois style mid-century avec placards', 279.00, 7, 6,
   'assets/img/produits/p13.jpg', 1, 1),
- ('Arona 48" 6-Drawer Sideboard with 3D Diamond Pattern Fronts', 289.00, 5, 6,
+ ('Buffet Arona 48" à 6 tiroirs aux façades à motif losange 3D', 289.00, 5, 6,
   'assets/img/produits/p14.jpg', 1, 0);
 
 -- ---------------- Utilisateurs (password_hash) ----------------

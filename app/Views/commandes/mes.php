@@ -11,8 +11,8 @@
     <tr>
       <td>#<?= $cmd['id_commande'] ?></td>
       <td><?= $cmd['date_commande'] ?></td>
-      <td><?= $cmd['total'] ?> DT</td>
-      <td><span class="badge bg-<?= $cmd['statut'] === 'validee' ? 'success' : 'warning' ?>"><?= $cmd['statut'] ?></span></td>
+      <td><?= $cmd['total'] ?> DT<?php if ($cmd['remise'] > 0): ?><br><small class="text-muted">dont remise Black Friday : -<?= $cmd['remise'] ?> DT</small><?php endif; ?></td>
+      <td><span class="badge bg-<?= $cmd['statut'] === 'validée' ? 'success' : 'warning' ?>"><?= $cmd['statut'] ?></span></td>
       <td><?= $cmd['date_livraison'] ?? '-' ?></td>
     </tr>
   <?php endforeach; ?>

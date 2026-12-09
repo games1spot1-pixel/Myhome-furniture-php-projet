@@ -6,7 +6,7 @@
 <?php else: ?>
 <table class="table table-hover bg-white align-middle">
   <thead>
-    <tr><th>N°</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Livraison prevue</th><th>Valider (envoi e-mail)</th></tr>
+    <tr><th>N°</th><th>Client</th><th>Date</th><th>Total</th><th>Statut</th><th>Livraison prévue</th><th>Confirmation (envoi de l'e-mail)</th></tr>
   </thead>
   <tbody>
   <?php foreach ($commandes as $cmd): ?>
@@ -14,11 +14,11 @@
       <td>#<?= $cmd['id_commande'] ?></td>
       <td><?= $cmd['nom_client'] ?><br><small class="text-muted"><?= $cmd['email_client'] ?></small></td>
       <td><?= $cmd['date_commande'] ?></td>
-      <td><?= $cmd['total'] ?> DT</td>
-      <td><span class="badge bg-<?= $cmd['statut'] === 'validee' ? 'success' : 'warning' ?>"><?= $cmd['statut'] ?></span></td>
+      <td><?= $cmd['total'] ?> DT<?php if ($cmd['remise'] > 0): ?><br><small class="text-muted">dont remise Black Friday : -<?= $cmd['remise'] ?> DT</small><?php endif; ?></td>
+      <td><span class="badge bg-<?= $cmd['statut'] === 'validée' ? 'success' : 'warning' ?>"><?= $cmd['statut'] ?></span></td>
       <td><?= $cmd['date_livraison'] ?? '-' ?></td>
       <td>
-        <?php if ($cmd['statut'] !== 'validee'): ?>
+        <?php if ($cmd['statut'] !== 'validée'): ?>
           <form action="index.php" method="post" class="d-flex gap-2">
             <input type="hidden" name="controller" value="commande">
             <input type="hidden" name="action" value="valider">
@@ -27,7 +27,7 @@
             <button class="btn btn-success btn-sm" type="submit">Valider</button>
           </form>
         <?php else: ?>
-          <small class="text-muted">E-mail envoye au client</small>
+          <small class="text-muted">E-mail envoyé au client</small>
         <?php endif; ?>
       </td>
     </tr>

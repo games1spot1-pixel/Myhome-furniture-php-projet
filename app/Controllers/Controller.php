@@ -61,12 +61,23 @@ abstract class Controller
         }
     }
 
+    // Garde : client connecte obligatoire (Front Office achat).
+    // Un administrateur n'est PAS un client : il ne passe pas de commande et n'a pas de "Mes commandes".
+    protected function requireClient(): void
+    {
+        $this->requireLogin();
+        if ($_SESSION['utilisateur']['role'] !== 'client') {
+            $this->flash('danger', "Cette action est réservée aux comptes clients. L'administrateur gère la boutique depuis le Back Office.");
+            $this->redirect('index.php?controller=produit&action=index');
+        }
+    }
+
     // Garde : administrateur connecte obligatoire (Back Office)
     protected function requireAdmin(): void
     {
         $this->requireLogin();
         if ($_SESSION['utilisateur']['role'] !== 'admin') {
-            $this->flash('danger', 'Acces reserve a l administrateur.');
+            $this->flash('danger', "Accès réservé à l'administrateur.");
             $this->redirect('index.php?controller=produit&action=index');
         }
     }

@@ -1,13 +1,13 @@
 <?php // app/Views/produits/form.php -- formulaire Back Office (ajout / modification) ?>
 <h1 class="section-title"><?= $title ?></h1>
 
-<form action="index.php" method="post" class="row g-3" style="max-width:720px">
+<form action="index.php" method="post" enctype="multipart/form-data" class="row g-3" style="max-width:720px">
   <input type="hidden" name="controller" value="produit">
   <input type="hidden" name="action" value="save">
   <input type="hidden" name="code" value="<?= $produit['code'] ?? '' ?>">
 
   <div class="col-12">
-    <label class="form-label" for="designation">Designation *</label>
+    <label class="form-label" for="designation">Désignation *</label>
     <input class="form-control" id="designation" name="designation" required
            value="<?= $produit['designation'] ?? '' ?>">
   </div>
@@ -17,12 +17,12 @@
            value="<?= $produit['prix'] ?? '' ?>">
   </div>
   <div class="col-md-4">
-    <label class="form-label" for="qte">Quantite en stock</label>
+    <label class="form-label" for="qte">Quantité en stock</label>
     <input class="form-control" id="qte" name="qte" type="number" min="0"
            value="<?= $produit['qte'] ?? 0 ?>">
   </div>
   <div class="col-md-4">
-    <label class="form-label" for="code_categorie">Categorie *</label>
+    <label class="form-label" for="code_categorie">Catégorie *</label>
     <select class="form-select" id="code_categorie" name="code_categorie" required>
       <option value="">-- Choisir --</option>
       <?php foreach ($categories as $cat): ?>
@@ -34,14 +34,17 @@
     </select>
   </div>
   <div class="col-12">
-    <label class="form-label" for="photo">Photo (URL de l'image)</label>
+    <label class="form-label" for="photo_fichier">Photo du produit (charger un fichier)</label>
+    <input class="form-control" id="photo_fichier" name="photo_fichier" type="file" accept="image/*">
+    <div class="form-text">Image JPG, PNG, WebP ou GIF (2 Mo max). Si un fichier est chargé, il remplace l'URL ci-dessous.</div>
+  </div>
+  <div class="col-12">
+    <label class="form-label" for="photo">ou Photo (URL de l'image)</label>
     <input class="form-control" id="photo" name="photo" placeholder="https://... ou assets/img/..."
            value="<?= $produit['photo'] ?? '' ?>">
   </div>
-  <div class="col-md-6 form-check ps-5">
-    <input class="form-check-input" type="checkbox" id="disponible" name="disponible"
-           <?= (!isset($produit) || $produit['disponible']) ? 'checked' : '' ?>>
-    <label class="form-check-label" for="disponible">Disponible</label>
+  <div class="col-12">
+    <p class="form-text mb-0">Disponibilité : automatique selon le stock (disponible si quantité &gt; 0).</p>
   </div>
   <div class="col-md-6 form-check ps-5">
     <input class="form-check-input" type="checkbox" id="promotion" name="promotion"

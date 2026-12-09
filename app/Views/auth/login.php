@@ -26,7 +26,7 @@
 </form>
 
 <div class="alert alert-secondary mt-4" style="max-width:440px">
-  <strong>Comptes demo :</strong><br>
+  <strong>Comptes de démonstration :</strong><br>
   Admin : admin@myhome.tn / admin123<br>
   Client : client@myhome.tn / client123
 </div>

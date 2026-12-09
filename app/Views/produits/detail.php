@@ -10,10 +10,11 @@
       <span class="badge-promo">En promotion</span>
     <?php endif; ?>
     <p class="mt-3"><span class="price fs-3"><?= $produit['prix'] ?> DT</span></p>
-    <p>Reference : <strong><?= $produit['code'] ?></strong></p>
+    <p>Référence : <strong><?= $produit['code'] ?></strong></p>
     <p>Stock disponible : <strong><?= $produit['qte'] ?></strong></p>
-    <p><?= $produit['qte'] > 0 ? 'Disponible' : 'Stock epuise' ?></p>
+    <p><?= $produit['qte'] > 0 ? 'Disponible' : 'Rupture de stock' ?></p>
 
+    <?php if (empty($utilisateur) || $utilisateur['role'] !== 'admin'): ?>
     <form action="index.php" method="post">
       <input type="hidden" name="controller" value="panier">
       <input type="hidden" name="action" value="add">
@@ -22,6 +23,7 @@
         Ajouter au panier
       </button>
     </form>
+    <?php endif; ?>
 
     <a class="d-inline-block mt-3" href="index.php?controller=produit&amp;action=index">&larr; Retour au catalogue</a>
   </div>

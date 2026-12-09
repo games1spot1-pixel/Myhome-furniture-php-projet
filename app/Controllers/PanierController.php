@@ -12,24 +12,70 @@ class PanierController extends Controller
         }
     }
 
+    // L'administrateur voit le site comme tout le monde, mais sans panier :
+    // les boutons sont retires de l'interface, et ceci bloque tout acces direct.
+    private function refuserAdmin(): void
+    {
+        if (!empty($_SESSION['utilisateur']) && $_SESSION['utilisateur']['role'] === 'admin') {
+            $this->flash('warning', "Les achats sont réservés aux comptes clients.");
+            $this->redirect('index.php?controller=produit&action=index');
+        }
+    }
+
     // GET index.php?controller=panier&action=index : contenu detaille + total
     public function index(): void
     {
-        $total = 0;
+        $this->refuserAdmin();
+        $sousTotal = 0;
         foreach ($_SESSION['panier'] as $ligne) {
-            $total += $ligne['prix'] * $ligne['qte'];
+            $sousTotal += $ligne['prix'] * $ligne['qte'];
         }
+        $remiseInfo = $this->palierRemise($sousTotal);
         $this->render('panier/index', [
-            'title' => 'Mon panier',
-            'lignes' => $_SESSION['panier'],
-            'total'  => $total,
+            'title'       => 'Mon panier',
+            'lignes'      => $_SESSION['panier'],
+            'sousTotal'   => $sousTotal,
+            'remiseInfo'  => $remiseInfo,
+            'totalAPayer' => $remiseInfo['total'],
         ]);
+    }
+
+    // Remise Black Friday progressive : plus le sous-total du panier grimpe,
+    // plus le pourcentage augmente. Seuils (DT) : 150->10%, 400->20%, 800->30%, 1500->50%, 2500->70%.
+    //   remise = sous-total * pourcentage / 100   ;   total a payer = sous-total - remise
+    // Retourne aussi le prochain palier (reste a depenser + progression en %) pour l'affichage.
+    private function palierRemise(float $sousTotal): array
+    {
+        $seuils = [150 => 10, 400 => 20, 800 => 30, 1500 => 50, 2500 => 70];
+        $pourcentage = 0;
+        $prochainSeuil = null;
+        $prochainPourcentage = null;
+        foreach ($seuils as $seuil => $pct) {
+            if ($sousTotal >= $seuil) {
+                $pourcentage = $pct;
+            } elseif ($prochainSeuil === null) {
+                $prochainSeuil = $seuil;
+                $prochainPourcentage = $pct;
+            }
+        }
+        $remise = round($sousTotal * $pourcentage / 100, 2);
+        return [
+            'pourcentage'         => $pourcentage,
+            'remise'              => $remise,
+            'total'               => $sousTotal - $remise,
+            'prochainSeuil'       => $prochainSeuil,
+            'prochainPourcentage' => $prochainPourcentage,
+            'reste'               => $prochainSeuil === null ? 0 : $prochainSeuil - $sousTotal,
+            'progression'         => $prochainSeuil === null ? 100
+                : ($sousTotal > 0 ? round($sousTotal / $prochainSeuil * 100) : 0),
+        ];
     }
 
     // POST index.php?controller=panier&action=add  (champ hidden "code")
     // Reste sur la meme page (Exercice 4). En AJAX (fetch), repond en JSON avec le nouveau nombre.
     public function add(): void
     {
+        $this->refuserAdmin();
         $this->requirePost();
         $code    = (int) ($_POST['code'] ?? 0);
         $produit = (new ProduitModel())->findById($code);
@@ -68,7 +114,7 @@ class PanierController extends Controller
             return;
         }
 
-        $this->flash('success', 'Produit ajoute au panier.');
+        $this->flash('success', 'Produit ajouté au panier.');
         $this->redirect('index.php?controller=produit&action=index');
     }
 
@@ -76,6 +122,7 @@ class PanierController extends Controller
     // Deux boutons +/- (hidden "op") OU saisie directe de la quantite (champ "qte")
     public function update(): void
     {
+        $this->refuserAdmin();
         $this->requirePost();
         $code = (int) ($_POST['code'] ?? 0);
         if (!isset($_SESSION['panier'][$code])) {
@@ -108,6 +155,7 @@ class PanierController extends Controller
     // POST index.php?controller=panier&action=remove
     public function remove(): void
     {
+        $this->refuserAdmin();
         $this->requirePost();
         unset($_SESSION['panier'][(int) ($_POST['code'] ?? 0)]);
         $this->redirect('index.php?controller=panier&action=index');
@@ -116,15 +164,16 @@ class PanierController extends Controller
     // Vider le panier puis revenir au catalogue (Exercice 4, question 2)
     public function clear(): void
     {
+        $this->refuserAdmin();
         $_SESSION['panier'] = [];
         $this->flash('success', 'Panier vide.');
         $this->redirect('index.php?controller=produit&action=index');
     }
 
-    // POST index.php?controller=panier&action=valider : passer la commande (client connecte)
+    // POST index.php?controller=panier&action=valider : passer la commande (client connecte uniquement)
     public function valider(): void
     {
-        $this->requireLogin();
+        $this->requireClient();
         $this->requirePost();
 
         if (empty($_SESSION['panier'])) {
@@ -141,27 +190,33 @@ class PanierController extends Controller
             }
         }
 
-        $total = 0;
+        $sousTotal = 0;
         foreach ($_SESSION['panier'] as $ligne) {
-            $total += $ligne['prix'] * $ligne['qte'];
+            $sousTotal += $ligne['prix'] * $ligne['qte'];
         }
+        $remiseInfo  = $this->palierRemise($sousTotal);
+        $totalAPayer = $remiseInfo['total'];
 
         try {
             $idCommande = (new CommandeModel())->saveCommande(
                 (int) $_SESSION['utilisateur']['id'],
                 $_SESSION['panier'],
-                $total
+                $totalAPayer,
+                $remiseInfo['remise']
             );
         } catch (PDOException $e) {
-            $this->flash('danger', 'Erreur lors de l enregistrement de la commande.');
+            $this->flash('danger', "Erreur lors de l'enregistrement de la commande.");
             $this->redirect('index.php?controller=panier&action=index');
         }
 
         $_SESSION['panier'] = [];
         $this->render('commandes/confirmation', [
-            'title'      => 'Commande confirmee',
-            'idCommande' => $idCommande,
-            'total'      => $total,
+            'title'       => 'Commande confirmée',
+            'idCommande'  => $idCommande,
+            'sousTotal'   => $sousTotal,
+            'pourcentage' => $remiseInfo['pourcentage'],
+            'remise'      => $remiseInfo['remise'],
+            'total'       => $totalAPayer,
         ]);
     }
 }

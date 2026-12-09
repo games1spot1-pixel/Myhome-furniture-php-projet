@@ -9,6 +9,6 @@ return [
     'username'   => 'votre-adresse@gmail.com',          // <-- expediteur (compte qui envoie)
     'password'   => 'MOT_DE_PASSE_APPLICATION',          // <-- mot de passe d'application, PAS le mot de passe du compte
     'from_email' => 'votre-adresse@gmail.com',
-    'from_name'  => 'MyHome Furniture & Decor',
+    'from_name'  => 'MyHome Meubles & Décoration',
     'timeout'    => 10,
 ];

@@ -66,11 +66,11 @@ class AuthController extends Controller
         $mdp   = $_POST['mdp'] ?? '';
 
         if ($nom === '' || $email === '' || strlen($mdp) < 4) {
-            $this->flash('danger', 'Nom, email et mot de passe (4 caracteres min.) sont obligatoires.');
+            $this->flash('danger', 'Nom, e-mail et mot de passe (4 caractères min.) sont obligatoires.');
             $this->redirect('index.php?controller=auth&action=registerForm');
         }
         if ((new UtilisateurModel())->findByEmail($email) !== null) {
-            $this->flash('warning', 'Un compte existe deja avec cet email. Connectez-vous.');
+            $this->flash('warning', 'Un compte existe déjà avec cet e-mail. Connectez-vous.');
             $this->redirect('index.php?controller=auth&action=loginForm');
         }
 
@@ -82,7 +82,7 @@ class AuthController extends Controller
             'email' => $email,
             'role'  => 'client',
         ];
-        $this->flash('success', 'Compte cree ! Bienvenue chez MyHome, ' . $nom . '.');
+        $this->flash('success', 'Compte créé ! Bienvenue chez MyHome, ' . $nom . '.');
         $this->redirect('index.php?controller=produit&action=index');
     }
 

@@ -4,6 +4,7 @@ class ProduitController extends Controller
 {
     // GET index.php?controller=produit&action=index
     // Catalogue Front Office : produits lus en PHP au chargement (point de depart de l'exercice AJAX)
+    // L'admin voit le meme site que les clients ; seuls le panier et l'achat lui sont retires.
     public function index(): void
     {
         $message = null;
@@ -21,7 +22,7 @@ class ProduitController extends Controller
         }
 
         $this->render('produits/index', [
-            'title'      => 'MyHome - Meubles & Deco',
+            'title'      => 'MyHome - Meubles & Décoration',
             'produits'   => $produits,
             'categories' => $categories,
             'codeCat'    => $codeCat,
@@ -94,21 +95,48 @@ class ProduitController extends Controller
             'prix'           => max(0, (float) ($_POST['prix'] ?? 0)),
             'qte'            => max(0, (int) ($_POST['qte'] ?? 0)),
             'code_categorie' => (int) ($_POST['code_categorie'] ?? 0),
-            'photo'          => trim($_POST['photo'] ?? '') ?: 'assets/img/cat-sofa.jpg',
-            'disponible'     => isset($_POST['disponible']) ? 1 : 0,
+            'photo'          => trim($_POST['photo'] ?? ''),
+            // Disponibilite DERIVEE de la quantite : plus de case a cocher cote admin.
+            'disponible'     => ((int) ($_POST['qte'] ?? 0)) > 0 ? 1 : 0,
             'promotion'      => isset($_POST['promotion']) ? 1 : 0,
         ];
 
+        // Photo chargee par l'admin (formulaire multipart) : on la valide puis on la range
+        // dans public/uploads/ ; le chemin enregistre est "uploads/<nom>".
+        // Sans fichier, on garde l'URL fournie (ou l'ancienne photo si le champ la contient).
+        if (!empty($_FILES['photo_fichier']) && $_FILES['photo_fichier']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $fichier = $_FILES['photo_fichier'];
+            $extension = strtolower(pathinfo($fichier['name'], PATHINFO_EXTENSION));
+            $extensionsOk = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+            if ($fichier['error'] !== UPLOAD_ERR_OK
+                || !in_array($extension, $extensionsOk)
+                || getimagesize($fichier['tmp_name']) === false
+                || $fichier['size'] > 2000000) {
+                $this->flash('danger', 'Photo invalide : image JPG/PNG/WebP/GIF de 2 Mo maximum.');
+                $this->redirect('index.php?controller=produit&action=form' . ($data['code'] ? '&code=' . $data['code'] : ''));
+            }
+            $nomFichier = time() . '_' . preg_replace('/[^A-Za-z0-9._-]/', '_', basename($fichier['name']));
+            $destination = __DIR__ . '/../../public/uploads/' . $nomFichier;
+            if (!move_uploaded_file($fichier['tmp_name'], $destination)) {
+                $this->flash('danger', "Erreur lors du chargement de la photo.");
+                $this->redirect('index.php?controller=produit&action=form' . ($data['code'] ? '&code=' . $data['code'] : ''));
+            }
+            $data['photo'] = 'uploads/' . $nomFichier;
+        }
+        if ($data['photo'] === '') {
+            $data['photo'] = 'assets/img/cat-sofa.jpg';
+        }
+
         if ($data['designation'] === '' || $data['code_categorie'] === 0) {
-            $this->flash('danger', 'Designation et categorie sont obligatoires.');
+            $this->flash('danger', 'Désignation et catégorie sont obligatoires.');
             $this->redirect('index.php?controller=produit&action=form' . ($data['code'] ? '&code=' . $data['code'] : ''));
         }
 
         try {
             (new ProduitModel())->save($data);
-            $this->flash('success', 'Produit enregistre avec succes.');
+            $this->flash('success', 'Produit enregistré avec succès.');
         } catch (PDOException $e) {
-            $this->flash('danger', 'Erreur lors de l enregistrement du produit.');
+            $this->flash('danger', "Erreur lors de l'enregistrement du produit.");
         }
         $this->redirect('index.php?controller=produit&action=index');
     }
@@ -120,9 +148,9 @@ class ProduitController extends Controller
         $this->requirePost();
         try {
             (new ProduitModel())->delete((int) ($_POST['code'] ?? 0));
-            $this->flash('success', 'Produit supprime.');
+            $this->flash('success', 'Produit supprimé.');
         } catch (PDOException $e) {
-            $this->flash('danger', 'Impossible de supprimer ce produit (commande liee ?).');
+            $this->flash('danger', 'Impossible de supprimer ce produit (commande liée ?).');
         }
         $this->redirect('index.php?controller=produit&action=index');
     }

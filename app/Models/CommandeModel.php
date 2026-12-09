@@ -3,22 +3,26 @@
 class CommandeModel extends Model
 {
     // Enregistre la commande + ses lignes, puis diminue le stock. $lignes = le panier de session.
-    public function saveCommande(int $idClient, array $lignes, float $total): int
+    // $total = montant REELLEMENT paye (apres remise Black Friday), $remise = montant de la remise.
+    public function saveCommande(int $idClient, array $lignes, float $total, float $remise = 0): int
     {
         $stmt = $this->pdo->prepare(
-            'INSERT INTO commande (id_client, date_commande, statut, total) VALUES (?, CURDATE(), ?, ?)'
+            'INSERT INTO commande (id_client, date_commande, statut, total, remise) VALUES (?, CURDATE(), ?, ?, ?)'
         );
-        $stmt->execute([$idClient, 'en attente', $total]);
+        $stmt->execute([$idClient, 'en attente', $total, $remise]);
         $idCommande = (int) $this->pdo->lastInsertId();
 
         $stmtLigne = $this->pdo->prepare(
             'INSERT INTO ligne_commande (id_commande, code_produit, quantite, prix) VALUES (?, ?, ?, ?)'
         );
-        $stmtStock = $this->pdo->prepare('UPDATE produit SET qte = qte - ? WHERE code = ?');
+        // Stock diminue, et disponibilite recalculee : qte > 0 sinon produit indisponible.
+        $stmtStock = $this->pdo->prepare(
+            'UPDATE produit SET qte = qte - ?, disponible = IF(qte - ? > 0, 1, 0) WHERE code = ?'
+        );
 
         foreach ($lignes as $ligne) {
             $stmtLigne->execute([$idCommande, $ligne['code'], $ligne['qte'], $ligne['prix']]);
-            $stmtStock->execute([$ligne['qte'], $ligne['code']]);
+            $stmtStock->execute([$ligne['qte'], $ligne['qte'], $ligne['code']]);
         }
         return $idCommande;
     }

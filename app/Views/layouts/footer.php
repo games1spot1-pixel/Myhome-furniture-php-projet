@@ -4,7 +4,7 @@
   <div class="container py-4 d-flex flex-wrap justify-content-between gap-3">
     <div>
       <div class="logo text-white">MY<span>HOME</span></div>
-      <small>Furniture &amp; Decor — boutique en ligne (projet PHP GI2)</small>
+      <small>Meubles &amp; Décoration — boutique en ligne </small>
     </div>
     <div class="d-flex gap-3 align-items-center">
       <a href="index.php?controller=produit&amp;action=index&amp;promo=1">Promotions</a>

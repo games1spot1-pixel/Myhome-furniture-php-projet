@@ -22,7 +22,9 @@ pour le projet GI2 « Techniques et Langages Internet 2 » (ENIS, 2026/2027).
 1. Demarrer **WAMP** (Apache + MySQL).
 2. phpMyAdmin → **Importer** → `database.sql` (cree la base `myhome`, 6 categories,
    14 produits, comptes demo). Ou en ligne de commande :
-   `mysql -u root < database.sql`
+   `mysql --default-character-set=utf8mb4 -u root < database.sql`
+   (le `--default-character-set=utf8mb4` est **indispensable** : sans lui, le client
+   MySQL sous Windows lit le fichier en latin1 et les accents sont corrompus en base)
 3. Verifier `config/config.php` : `DB_HOST=127.0.0.1`, **`DB_PORT=3308` sur cette
    machine** (WAMP ecoute sur 3308 car un service MySQL80 occupe le 3306).
    Sur un WAMP classique : `3306`. C'est LA seule constante a adapter.
@@ -85,12 +87,16 @@ URL homogenes : `index.php?controller=produit&action=index`
 
 ## Fonctions realisees (grille d'evaluation)
 
-- **Back Office (admin)** : login admin, gestion produits (CRUD, photo par URL,
+- **Back Office (admin)** : login admin, gestion produits (CRUD, photo uploadée ou par URL, disponibilité dérivée du stock : `qte > 0`),
   disponible/promotion en cases a cocher), gestion categories (CRUD), suivi des
   commandes + validation avec date de livraison et envoi e-mail.
 - **Front Office** : inscription/connexion, catalogue + detail produit, recherche
   AJAX (categorie / mot-cle / promotions), panier complet (quantites `+`/`-`/saisie,
   montants, total, vider), passage de commande, historique « Mes commandes ».
+  Remise Black Friday progressive sur le sous-total du panier (dès 150 DT : -10 %,
+  400 DT : -20 %, 800 DT : -30 %, 1 500 DT : -50 %, 2 500 DT : -70 %), présentée
+  en détail dans le panier (sous-total − remise = total à payer + barre de
+  progression vers le palier suivant) et stockée sur la commande (`remise`).
 - **Code (3 pts)** : MVC strict, PDO requetes preparees, sessions, cookies, AJAX/JSON.
 - **Plus** : UML dans `docs/UML.md`, script de demo dans `docs/DEMO.md`,
   design homycasa-like (hero video, badges promo).

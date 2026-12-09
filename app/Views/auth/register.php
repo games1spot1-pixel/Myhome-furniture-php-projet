@@ -14,7 +14,7 @@
     <input class="form-control" id="email" name="email" type="email" required>
   </div>
   <div class="mb-3">
-    <label class="form-label" for="mdp">Mot de passe (4 caracteres min.)</label>
+    <label class="form-label" for="mdp">Mot de passe (4 caractères min.)</label>
     <input class="form-control" id="mdp" name="mdp" type="password" required minlength="4">
   </div>
   <button class="btn btn-dark" type="submit">Creer mon compte</button>
