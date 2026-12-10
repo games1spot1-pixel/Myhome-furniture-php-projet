@@ -50,7 +50,7 @@ public/index.php             CONTROLEUR FRONTAL (unique point d'entree)
 public/assets/css/style.css  theme bordeaux/creme + Bootstrap 5 (CDN)
 app/init.php                 session_start() + cookie nbvisites + autoloading (spl_autoload_register)
 app/Database.php             PDO Singleton (connexion unique)
-app/Mailer.php + app/mailer/ envoi SMTP reel (PHPMailer) via config/mail.php (gitignore)
+app/Mailer.php + app/mailer/ envoi SMTP reel (PHPMailer) via .env (gitignore)
 app/Models/Model.php         classe mere (PDO preparee une fois)
 app/Models/ProduitModel.php     findAllWithCategorie(), findById(), search(), save(), delete()
 app/Models/CategorieModel.php   findAll(), findById(), save(), delete()
@@ -93,6 +93,13 @@ URL homogenes : `index.php?controller=produit&action=index`
 - **Front Office** : inscription/connexion, catalogue + detail produit, recherche
   AJAX (categorie / mot-cle / promotions), panier complet (quantites `+`/`-`/saisie,
   montants, total, vider), passage de commande, historique « Mes commandes ».
+  Assistant d'achat (chatbot « Assistant MyHome » plein écran façon Kekari AI :
+  accueil → conversation + produits correspondants → tiroir panier). Cerveau IA
+  via OpenRouter (`.env` local, gitignore) dont le **seul contexte est le
+  catalogue lu en BD** (désignations + descriptions des produits, éditées par
+  l'admin) ; les codes produits choisis sont revalidés en base. Secours par mots-clés/
+  budget/promotions uniquement sans clé ou si OpenRouter refuse (HTTP 429) ; toute
+  autre erreur IA est affichée explicitement, jamais masquée.
   Remise Black Friday progressive sur le sous-total du panier (dès 150 DT : -10 %,
   400 DT : -20 %, 800 DT : -30 %, 1 500 DT : -50 %, 2 500 DT : -70 %), présentée
   en détail dans le panier (sous-total − remise = total à payer + barre de
@@ -105,9 +112,9 @@ URL homogenes : `index.php?controller=produit&action=index`
 
 - **E-mail (SMTP reel)** : a la validation, `app/Mailer.php` (PHPMailer dans
   `app/mailer/`) envoie un vrai e-mail via le SMTP configure dans
-  `config/mail.php` — **fichier local ignore par git** (`.gitignore`), modele dans
-  `config/mail.example.php` : copier le modele, remplir `host/port/encryption/
-  username/password` avec un **mot de passe d'application** SMTP de l'expediteur.
+  `.env` — **fichier local ignore par git** (copier `.env.example` en `.env`,
+  remplir `MAIL_*` avec un **mot de passe d'application** SMTP de l'expediteur ;
+  `AI_*` contient la clé OpenRouter de l'assistant).
   Sans configuration complete, la commande est validee mais l'admin voit un
   avertissement « e-mail NON envoye » (aucun faux succes affiche).
 - **Photos produits** : images du CDN homycasa telechargees, compressees en JPEG

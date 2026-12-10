@@ -1,2 +1,4 @@
-# Secrets : la configuration mail reelle ne doit JAMAIS etre commitee
+# Secrets : ne JAMAIS commiter les identifiants reels
+.env
 config/mail.php
+config/ai.php

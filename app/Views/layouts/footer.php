@@ -14,6 +14,257 @@
   </div>
 </footer>
 
+<?php if (empty($utilisateur) || $utilisateur['role'] !== 'admin'): ?>
+<!-- Assistant d'achat : overlay facon Kekari AI (accueil -> conversation + produits -> tiroir panier) -->
+<button id="chatBtn" class="chat-fab" type="button">Assistant MyHome</button>
+
+<div id="chatOverlay" class="chat-overlay d-none">
+  <div class="chat-shell">
+    <div class="chat-topbar">
+      <span class="chat-brand">&#10022; Assistant MyHome</span>
+      <span>
+        <button id="chatCartBtn" class="chat-cart-btn" type="button">Panier <span id="chatCartCount" class="badge bg-dark"><?= $panierNb ?? 0 ?></span></button>
+        <button id="chatClose" class="btn btn-light btn-sm" type="button">&times;</button>
+      </span>
+    </div>
+
+    <!-- Etat 1 : accueil -->
+    <div id="chatWelcome" class="chat-welcome">
+      <div class="surtitle">&#10022; VOTRE ASSISTANT D'ACHAT</div>
+      <h2>Que recherchez-vous ?</h2>
+      <p>Décrivez ce qui compte pour vous, avec vos propres mots. Je retiens votre demande,
+         j'explique les choix possibles et je vous aide à trouver la bonne option.</p>
+      <span class="chat-pill">Tunisie · DT</span>
+      <form id="chatWelcomeForm" class="chat-bigform">
+        <input id="chatWelcomeInput" type="text" placeholder="Décrivez le produit, le budget, la taille, le style..." autocomplete="off">
+        <button class="chat-send" type="submit" aria-label="Envoyer">&#8593;</button>
+      </form>
+      <div class="d-flex flex-wrap gap-1 justify-content-center">
+        <button class="chat-chip" type="button" data-q="Je cherche un canapé pas cher">Un canapé pas cher</button>
+        <button class="chat-chip" type="button" data-q="Un lit en bambou de moins de 300 DT">Un lit en bambou &lt; 300 DT</button>
+        <button class="chat-chip" type="button" data-q="Montrez-moi les produits en promotion">Les promotions</button>
+      </div>
+    </div>
+
+    <!-- Etat 2 : conversation (gauche) + produits correspondants (droite) -->
+    <div id="chatMain" class="chat-main d-none">
+      <aside class="chat-col">
+        <div class="chat-col-top">
+          <span>Tunisie · DT</span>
+          <button id="chatReset" class="btn btn-link btn-sm p-0" type="button">Nouvelle conversation</button>
+        </div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <form id="chatForm" class="chat-inputbar">
+          <input id="chatInput" class="form-control" type="text" placeholder="Posez une question ou précisez votre demande..." autocomplete="off">
+          <button class="chat-send" type="submit" aria-label="Envoyer">&#8593;</button>
+        </form>
+        <p class="chat-hint">Précisez un budget (« moins de 500 DT »), demandez les promotions, ou affinez : « le moins cher », « plutôt en beige »...</p>
+      </aside>
+      <section class="chat-products">
+        <div class="chat-matchbar">
+          <span><span class="match-label">CE QUE JE RECHERCHE</span>
+            <span id="chatMatchCount" class="chat-match-count">0 correspondance</span></span>
+          <span id="chatInterpretation" class="chat-interpretation"></span>
+        </div>
+        <div id="chatProduits" class="chat-grid">
+          <p class="text-muted">Décrivez votre besoin pour lancer la recherche.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tiroir panier -->
+    <aside id="chatCartDrawer" class="chat-drawer d-none">
+      <div class="d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Votre panier</h3>
+        <button id="chatCartClose" class="btn btn-light btn-sm" type="button">&times;</button>
+      </div>
+      <div id="chatCartItems"></div>
+      <div id="chatCartTotals"></div>
+      <div class="d-flex gap-2 mt-3">
+        <a class="btn btn-outline-dark flex-fill" href="index.php?controller=panier&amp;action=index">Modifier le panier</a>
+        <a class="btn btn-dark flex-fill" href="index.php?controller=panier&amp;action=index">Commander</a>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const chatOverlay = document.getElementById("chatOverlay");
+const chatWelcome = document.getElementById("chatWelcome");
+const chatMain = document.getElementById("chatMain");
+const chatMessages = document.getElementById("chatMessages");
+const chatProduits = document.getElementById("chatProduits");
+const chatInput = document.getElementById("chatInput");
+const chatDrawer = document.getElementById("chatCartDrawer");
+
+function ouvrirChat() {
+    chatOverlay.classList.remove("d-none");
+    document.body.style.overflow = "hidden";
+    document.getElementById("chatWelcomeInput").focus();
+}
+function fermerChat() {
+    chatOverlay.classList.add("d-none");
+    document.body.style.overflow = "";
+}
+document.getElementById("chatBtn").addEventListener("click", ouvrirChat);
+document.getElementById("chatClose").addEventListener("click", fermerChat);
+document.getElementById("chatReset").addEventListener("click", function () {
+    chatMessages.innerHTML = "";
+    chatProduits.innerHTML = '<p class="text-muted">Décrivez votre besoin pour lancer la recherche.</p>';
+    document.getElementById("chatMatchCount").textContent = "0 correspondance";
+    document.getElementById("chatInterpretation").textContent = "";
+    chatMain.classList.add("d-none");
+    chatWelcome.classList.remove("d-none");
+    chargerPanier();
+});
+
+function echapperChat(txt) {
+    return String(txt).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function ajouterMessage(texte, classe) {
+    const div = document.createElement("div");
+    div.className = "chat-msg " + classe;
+    div.textContent = texte;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return div;
+}
+function afficherProduitsChat(produits) {
+    document.getElementById("chatMatchCount").textContent =
+        produits.length + (produits.length > 1 ? " correspondances" : " correspondance");
+    if (produits.length === 0) {
+        chatProduits.innerHTML = '<p class="text-muted">Aucun produit à afficher pour le moment.</p>';
+        return;
+    }
+    chatProduits.innerHTML = produits.map(function (p) {
+        return `
+        <article class="chat-card2">
+          <div class="chat-img"><img loading="lazy" src="${echapperChat(p.photo)}" alt="${echapperChat(p.designation)}"></div>
+          <div class="chat-body">
+            <span class="chat-card-cat">${echapperChat(p.nom_categorie)}</span>
+            <h3>${echapperChat(p.designation)}</h3>
+            <div><strong class="price">${p.prix} DT</strong>
+              ${p.promotion == 1 ? '<span class="badge-promo">Promo</span>' : ''}</div>
+            <div class="d-flex gap-1 mt-auto">
+              <a class="btn btn-outline-secondary btn-sm" href="index.php?controller=produit&action=detail&code=${p.code}">Voir détail</a>
+              <form class="chat-ajout" action="index.php" method="post">
+                <input type="hidden" name="controller" value="panier">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="code" value="${p.code}">
+                <button class="btn btn-add btn-sm" type="submit" ${p.qte <= 0 ? 'disabled' : ''}>${p.qte <= 0 ? 'Rupture de stock' : 'Ajouter au panier'}</button>
+              </form>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+}
+async function envoyerQuestion(question) {
+    chatWelcome.classList.add("d-none");
+    chatMain.classList.remove("d-none");
+    ajouterMessage(question, "chat-user");
+    const attente = ajouterMessage("L'assistant réfléchit...", "chat-bot");
+    try {
+        const fd = new FormData();
+        fd.append("controller", "chat");
+        fd.append("action", "repondre");
+        fd.append("message", question);
+        const response = await fetch("index.php", { method: "POST", body: fd });
+        if (!response.ok) { throw new Error("Erreur HTTP " + response.status); }
+        const data = await response.json();
+        attente.remove();
+        ajouterMessage(data.message, "chat-bot");
+        document.getElementById("chatInterpretation").textContent = data.interpretation || "";
+        afficherProduitsChat(data.produits || []);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    } catch (erreur) {
+        attente.remove();
+        ajouterMessage("Désolé, une erreur est survenue : " + erreur.message, "chat-bot");
+    }
+}
+document.getElementById("chatWelcomeForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const input = document.getElementById("chatWelcomeInput");
+    const question = input.value.trim();
+    if (question === "") { return; }
+    input.value = "";
+    envoyerQuestion(question);
+});
+document.getElementById("chatForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const question = chatInput.value.trim();
+    if (question === "") { return; }
+    chatInput.value = "";
+    envoyerQuestion(question);
+});
+document.querySelectorAll(".chat-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () { envoyerQuestion(chip.dataset.q); });
+});
+
+// Tiroir panier : contenu lu en AJAX (panier&action=resume)
+async function chargerPanier() {
+    const zone = document.getElementById("chatCartItems");
+    const totaux = document.getElementById("chatCartTotals");
+    try {
+        const response = await fetch("index.php?controller=panier&action=resume");
+        if (!response.ok) { throw new Error("Erreur HTTP " + response.status); }
+        const data = await response.json();
+        document.getElementById("chatCartCount").textContent = data.nb;
+        if (!data.lignes || data.lignes.length === 0) {
+            zone.innerHTML = '<p class="text-muted mt-3">Votre panier est vide.</p>';
+            totaux.innerHTML = "";
+            return;
+        }
+        zone.innerHTML = data.lignes.map(function (l) {
+            return `<div class="chat-drawer-item">
+              <img src="${echapperChat(l.photo)}" alt="">
+              <div style="flex:1">
+                <div style="font-size:.9rem;line-height:1.3">${echapperChat(l.designation)}</div>
+                <small class="text-muted">Quantité ${l.qte} · ${l.prix} DT</small>
+              </div>
+              <strong>${Number(l.montant).toFixed(2)} DT</strong>
+            </div>`;
+        }).join("");
+        totaux.innerHTML = `
+          <div class="d-flex justify-content-between mt-3"><span>Sous-total</span><span>${Number(data.sousTotal).toFixed(2)} DT</span></div>
+          ${data.remise > 0 ? `<div class="d-flex justify-content-between text-success"><span>Remise Black Friday (-${data.pourcentage} %)</span><span>-${Number(data.remise).toFixed(2)} DT</span></div>` : ""}
+          <div class="d-flex justify-content-between border-top pt-2 mt-2 fs-5"><strong>Total à payer</strong><strong class="price">${Number(data.totalAPayer).toFixed(2)} DT</strong></div>`;
+    } catch (erreur) {
+        zone.innerHTML = '<p class="text-muted mt-3">Erreur de chargement du panier.</p>';
+        totaux.innerHTML = "";
+    }
+}
+document.getElementById("chatCartBtn").addEventListener("click", function () {
+    chatDrawer.classList.remove("d-none");
+    chargerPanier();
+});
+document.getElementById("chatCartClose").addEventListener("click", function () {
+    chatDrawer.classList.add("d-none");
+});
+
+// Ajout au panier depuis une carte du chat : meme endpoint AJAX que le catalogue
+document.addEventListener("submit", async function (evenement) {
+    if (!evenement.target.classList.contains("chat-ajout")) { return; }
+    evenement.preventDefault();
+    try {
+        const response = await fetch(evenement.target.action, {
+            method: "POST",
+            body: new FormData(evenement.target),
+            headers: { "X-Requested-With": "XMLHttpRequest" }
+        });
+        if (!response.ok) { throw new Error("Erreur HTTP " + response.status); }
+        const data = await response.json();
+        const badge = document.getElementById("panierNb");
+        if (badge) { badge.textContent = data.nb; }
+        document.getElementById("chatCartCount").textContent = data.nb;
+        ajouterMessage("Produit ajouté au panier.", "chat-bot");
+        if (!chatDrawer.classList.contains("d-none")) { chargerPanier(); }
+    } catch (erreur) {
+        evenement.target.submit();
+    }
+});
+</script>
+<?php endif; ?>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

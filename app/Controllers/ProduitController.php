@@ -92,6 +92,7 @@ class ProduitController extends Controller
         $data = [
             'code'           => isset($_POST['code']) ? (int) $_POST['code'] : 0,
             'designation'    => trim($_POST['designation'] ?? ''),
+            'description'    => trim($_POST['description'] ?? ''),
             'prix'           => max(0, (float) ($_POST['prix'] ?? 0)),
             'qte'            => max(0, (int) ($_POST['qte'] ?? 0)),
             'code_categorie' => (int) ($_POST['code_categorie'] ?? 0),

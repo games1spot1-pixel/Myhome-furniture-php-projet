@@ -11,6 +11,11 @@
     <input class="form-control" id="designation" name="designation" required
            value="<?= $produit['designation'] ?? '' ?>">
   </div>
+  <div class="col-12">
+    <label class="form-label" for="description">Description du produit</label>
+    <textarea class="form-control" id="description" name="description" rows="4"
+      placeholder="Matière, places assises, usage, style... (aussi utilisée par l'assistant d'achat)"><?= $produit['description'] ?? '' ?></textarea>
+  </div>
   <div class="col-md-4">
     <label class="form-label" for="prix">Prix (DT) *</label>
     <input class="form-control" id="prix" name="prix" type="number" step="0.01" min="0" required

@@ -1,20 +1,36 @@
 <?php
 // app/Mailer.php -- envoi REEL des e-mails par SMTP (PHPMailer, dossier app/mailer/)
-// Les identifiants viennent de config/mail.php (fichier local, ignore par git).
+// Les identifiants viennent de .env (fichier local, ignore par git) ;
+// config/mail.php reste accepte s'il contient de vraies valeurs.
 // Si la config est absente ou incomplete, on retourne false proprement (pas de mail() simule).
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as MailException;
 
+require_once __DIR__ . '/Env.php';
 require_once __DIR__ . '/mailer/Exception.php';
 require_once __DIR__ . '/mailer/PHPMailer.php';
 require_once __DIR__ . '/mailer/SMTP.php';
 
 class Mailer
 {
-    // Lit config/mail.php ; null si absent ou pas encore rempli (placeholders VOTRE_...)
+    // Lit .env en priorite (MAIL_*), sinon config/mail.php ; null si absent ou incomplet.
     private static function configuration(): ?array
     {
+        $username = Env::get('MAIL_USERNAME');
+        $password = Env::get('MAIL_PASSWORD');
+        if ($username !== '' && $password !== '') {
+            return [
+                'host'       => Env::get('MAIL_HOST', 'smtp.gmail.com'),
+                'port'       => (int) Env::get('MAIL_PORT', '587'),
+                'encryption' => Env::get('MAIL_ENCRYPTION', 'tls'),
+                'username'   => $username,
+                'password'   => $password,
+                'from_email' => Env::get('MAIL_FROM_EMAIL', $username),
+                'from_name'  => Env::get('MAIL_FROM_NAME', 'MyHome Meubles & Décoration'),
+                'timeout'    => (int) Env::get('MAIL_TIMEOUT', '15'),
+            ];
+        }
         $fichier = __DIR__ . '/../config/mail.php';
         if (!file_exists($fichier)) {
             return null;

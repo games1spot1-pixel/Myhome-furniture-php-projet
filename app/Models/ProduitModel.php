@@ -54,25 +54,25 @@ class ProduitModel extends Model
     }
 
     // ---- Back Office : creation / modification ----
-    // $data cles : designation, prix, qte, code_categorie, photo, disponible, promotion (+ code si modification)
+    // $data cles : designation, description, prix, qte, code_categorie, photo, disponible, promotion (+ code si modification)
     public function save(array $data): void
     {
         if (!empty($data['code'])) {
             $stmt = $this->pdo->prepare(
-                'UPDATE produit SET designation = ?, prix = ?, qte = ?, code_categorie = ?,
+                'UPDATE produit SET designation = ?, description = ?, prix = ?, qte = ?, code_categorie = ?,
                  photo = ?, disponible = ?, promotion = ? WHERE code = ?'
             );
             $stmt->execute([
-                $data['designation'], $data['prix'], $data['qte'], $data['code_categorie'],
+                $data['designation'], $data['description'] ?? '', $data['prix'], $data['qte'], $data['code_categorie'],
                 $data['photo'], $data['disponible'], $data['promotion'], $data['code'],
             ]);
         } else {
             $stmt = $this->pdo->prepare(
-                'INSERT INTO produit (designation, prix, qte, code_categorie, photo, disponible, promotion)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO produit (designation, description, prix, qte, code_categorie, photo, disponible, promotion)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
-                $data['designation'], $data['prix'], $data['qte'], $data['code_categorie'],
+                $data['designation'], $data['description'] ?? '', $data['prix'], $data['qte'], $data['code_categorie'],
                 $data['photo'], $data['disponible'], $data['promotion'],
             ]);
         }

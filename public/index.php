@@ -15,6 +15,7 @@ $controllers = [
     'auth'      => 'AuthController',
     'panier'    => 'PanierController',
     'commande'  => 'CommandeController',
+    'chat'      => 'ChatController',
 ];
 
 // 3. Verifier que le controleur et l'action existent

@@ -12,6 +12,9 @@
     <p class="mt-3"><span class="price fs-3"><?= $produit['prix'] ?> DT</span></p>
     <p>Référence : <strong><?= $produit['code'] ?></strong></p>
     <p>Stock disponible : <strong><?= $produit['qte'] ?></strong></p>
+    <?php if (!empty($produit['description'])): ?>
+      <p><?= $produit['description'] ?></p>
+    <?php endif; ?>
     <p><?= $produit['qte'] > 0 ? 'Disponible' : 'Rupture de stock' ?></p>
 
     <?php if (empty($utilisateur) || $utilisateur['role'] !== 'admin'): ?>

@@ -71,6 +71,37 @@ class PanierController extends Controller
         ];
     }
 
+    // GET index.php?controller=panier&action=resume -- JSON pour le tiroir panier de l'assistant
+    public function resume(): void
+    {
+        header('Content-Type: application/json');
+        $this->refuserAdmin();
+        $sousTotal = 0;
+        $lignes = [];
+        foreach ($_SESSION['panier'] as $ligne) {
+            $produit = (new ProduitModel())->findById((int) $ligne['code']);
+            $montant = $ligne['prix'] * $ligne['qte'];
+            $sousTotal += $montant;
+            $lignes[] = [
+                'code'        => $ligne['code'],
+                'designation' => $ligne['designation'],
+                'prix'        => $ligne['prix'],
+                'qte'         => $ligne['qte'],
+                'montant'     => $montant,
+                'photo'       => $produit['photo'] ?? '',
+            ];
+        }
+        $remiseInfo = $this->palierRemise($sousTotal);
+        echo json_encode([
+            'lignes'      => $lignes,
+            'nb'          => $this->nombreArticlesPanier(),
+            'sousTotal'   => $sousTotal,
+            'pourcentage' => $remiseInfo['pourcentage'],
+            'remise'      => $remiseInfo['remise'],
+            'totalAPayer' => $remiseInfo['total'],
+        ]);
+    }
+
     // POST index.php?controller=panier&action=add  (champ hidden "code")
     // Reste sur la meme page (Exercice 4). En AJAX (fetch), repond en JSON avec le nouveau nombre.
     public function add(): void
