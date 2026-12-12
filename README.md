@@ -88,10 +88,11 @@ URL homogenes : `index.php?controller=produit&action=index`
 ## Fonctions realisees (grille d'evaluation)
 
 - **Back Office (admin)** : login admin, gestion produits (CRUD, photo uploadée ou par URL, disponibilité dérivée du stock : `qte > 0`),
-  disponible/promotion en cases a cocher), gestion categories (CRUD), suivi des
+  promotion reelle (`prix_barre` affiche barre a cote du prix) et badge « Nouveau »
+  force (ou automatique < 30 jours) en cases a cocher, gestion categories (CRUD), suivi des
   commandes + validation avec date de livraison et envoi e-mail.
 - **Front Office** : inscription/connexion, catalogue + detail produit, recherche
-  AJAX (categorie / mot-cle / promotions), panier complet (quantites `+`/`-`/saisie,
+  AJAX (categorie / mot-cle / promotions / nouveautes), panier complet (quantites `+`/`-`/saisie,
   montants, total, vider), passage de commande, historique « Mes commandes ».
   Assistant d'achat (chatbot « Assistant MyHome » plein écran façon Kekari AI :
   accueil → conversation + produits correspondants → tiroir panier). Cerveau IA
@@ -100,8 +101,8 @@ URL homogenes : `index.php?controller=produit&action=index`
   l'admin) ; les codes produits choisis sont revalidés en base. Secours par mots-clés/
   budget/promotions uniquement sans clé ou si OpenRouter refuse (HTTP 429) ; toute
   autre erreur IA est affichée explicitement, jamais masquée.
-  Remise Black Friday progressive sur le sous-total du panier (dès 150 DT : -10 %,
-  400 DT : -20 %, 800 DT : -30 %, 1 500 DT : -50 %, 2 500 DT : -70 %), présentée
+  Remise Black Friday progressive sur le sous-total du panier (dès 400 DT : -10 %,
+  800 DT : -20 %, 1 200 DT : -30 %, 3 000 DT : -50 %, 4 500 DT : -70 %), présentée
   en détail dans le panier (sous-total − remise = total à payer + barre de
   progression vers le palier suivant) et stockée sur la commande (`remise`).
 - **Code (3 pts)** : MVC strict, PDO requetes preparees, sessions, cookies, AJAX/JSON.
@@ -125,5 +126,11 @@ URL homogenes : `index.php?controller=produit&action=index`
 
 ## Archive a rendre (rappel de l'enonce)
 
-`section-projet_id.zip` contenant : le projet web + presentation PPT + video demo
-(5-10 min, script dans `docs/DEMO.md`). PPT et video ne sont pas dans ce depot git.
+`section-projet_id.zip` contenant : le projet web + presentation PPT + video demo.
+La video de demonstration `Demo-MyHome.mp4` (4 min 47, interactive : clics/saisies reels
+enregistres dans le navigateur, fondus entre scenes, bandeaux titres, narree en francais, 21 sequences)
+est a la racine du projet ; script de demo dans `docs/DEMO.md`, guide de soutenance
+detaille dans `docs/GUIDE_DETAILED.md` (+ PDF). Les secrets (`.env`, `config/mail.php`,
+`config/ai.php`) sont volontairement **absents** de l'archive : copier `.env.example`
+en `.env` et remplir `MAIL_*` / `AI_*` si besoin — sans eux, le site fonctionne
+(e-mail non envoye signale par un avertissement, assistant en mode secours par mots-cles).

@@ -13,7 +13,7 @@
   </div>
 </section>
 
-<h2 class="section-title">Nos produits</h2>
+<h2 id="nos-produits" class="section-title">Nos produits</h2>
 
 <!-- Barre de recherche : filtre AJAX sans recharger la page (cours AJAX Partie B) -->
 <div class="toolbar mb-4">
@@ -62,7 +62,10 @@
           </span>
           <span class="cat-name"><?= $p['nom_categorie'] ?></span>
           <a class="designation" href="index.php?controller=produit&amp;action=detail&amp;code=<?= $p['code'] ?>"><?= $p['designation'] ?></a>
-          <div><span class="price"><?= $p['prix'] ?> DT</span></div>
+          <div>
+            <?php if ($p['promotion'] && !empty($p['prix_barre'])): ?><span class="price-old"><?= $p['prix_barre'] ?> DT</span> <?php endif; ?>
+            <span class="price"><?= $p['prix'] ?> DT</span>
+          </div>
           <?php if (empty($utilisateur) || $utilisateur['role'] !== 'admin'): ?>
           <form class="form-ajout mt-auto" action="index.php" method="post">
             <input type="hidden" name="controller" value="panier">
@@ -143,7 +146,7 @@ function afficherProduits(produits) {
               <span>${p.promotion == 1 ? '<span class="badge-promo">Promo</span>' : ''}${p.est_nouveau_affichage == 1 ? ' <span class="badge-nouveau">Nouveau</span>' : ''}</span>
               <span class="cat-name">${echapper(p.nom_categorie)}</span>
               <a class="designation" href="index.php?controller=produit&action=detail&code=${p.code}">${echapper(p.designation)}</a>
-              <div><span class="price">${p.prix} DT</span></div>
+              <div>${p.promotion == 1 && p.prix_barre ? '<span class="price-old">' + p.prix_barre + ' DT</span> ' : ''}<span class="price">${p.prix} DT</span></div>
               ${boutonAjout}
               ${boutonAdmin}
             </div>
@@ -196,4 +199,26 @@ document.addEventListener("submit", async function (evenement) {
 
 // Au chargement, la grille est deja rendue par PHP ; ce premier fetch demontre l'AJAX immediatement
 chercherProduits();
+
+// Feedback visible pour le visiteur : quand il clique une categorie dans la navigation
+// (ou Nouveautes/Promotions), on APPLIQUE le filtre (select/cases synchronises + AJAX),
+// puis on descend doux vers la section. Lien natif (#nos-produits) conserve en secours.
+document.querySelectorAll('.site-nav a[href*="#nos-produits"]').forEach(function (lien) {
+    lien.addEventListener("click", function (e) {
+        const params = new URL(lien.href).searchParams;
+        const zone = document.getElementById("resultat");
+        // Synchroniser les controles du catalogue avec le lien clique
+        document.getElementById("selCategorie").value = params.get("categorie") || "0";
+        document.getElementById("chkPromo").checked = params.get("promo") === "1";
+        document.getElementById("chkNouveau").checked = params.get("nouveau") === "1";
+        zone.dataset.nouveau = document.getElementById("chkNouveau").checked ? 1 : 0;
+        chercherProduits();
+        const cible = document.getElementById("nos-produits");
+        if (cible) {
+            e.preventDefault();
+            cible.scrollIntoView({ behavior: "smooth", block: "start" });
+            history.pushState(null, "", lien.href);
+        }
+    });
+});
 </script>

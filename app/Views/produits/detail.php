@@ -12,7 +12,10 @@
     <?php if ($produit['est_nouveau_affichage']): ?>
       <span class="badge-nouveau">Nouveau</span>
     <?php endif; ?>
-    <p class="mt-3"><span class="price fs-3"><?= $produit['prix'] ?> DT</span></p>
+    <p class="mt-3">
+      <?php if ($produit['promotion'] && !empty($produit['prix_barre'])): ?><span class="price-old fs-5"><?= $produit['prix_barre'] ?> DT</span> <?php endif; ?>
+      <span class="price fs-3"><?= $produit['prix'] ?> DT</span>
+    </p>
     <p>Référence : <strong><?= $produit['code'] ?></strong></p>
     <p>Stock disponible : <strong><?= $produit['qte'] ?></strong></p>
     <?php if (!empty($produit['description'])): ?>

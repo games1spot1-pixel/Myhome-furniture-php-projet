@@ -98,6 +98,7 @@ class ProduitController extends Controller
             'designation'    => trim($_POST['designation'] ?? ''),
             'description'    => trim($_POST['description'] ?? ''),
             'prix'           => max(0, (float) ($_POST['prix'] ?? 0)),
+            'prix_barre'     => max(0, (float) ($_POST['prix_barre'] ?? 0)) ?: null,
             'qte'            => max(0, (int) ($_POST['qte'] ?? 0)),
             'code_categorie' => (int) ($_POST['code_categorie'] ?? 0),
             'photo'          => trim($_POST['photo'] ?? ''),

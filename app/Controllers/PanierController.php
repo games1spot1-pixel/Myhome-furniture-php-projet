@@ -46,7 +46,7 @@ class PanierController extends Controller
     // Retourne aussi le prochain palier (reste a depenser + progression en %) pour l'affichage.
     private function palierRemise(float $sousTotal): array
     {
-        $seuils = [150 => 10, 400 => 20, 800 => 30, 1500 => 50, 2500 => 70];
+        $seuils = [400 => 10, 800 => 20, 1200 => 30, 3000 => 50, 4500 => 70];
         $pourcentage = 0;
         $prochainSeuil = null;
         $prochainPourcentage = null;

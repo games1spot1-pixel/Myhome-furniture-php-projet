@@ -63,10 +63,10 @@
     <!-- Ligne 2 : navigation par categories (acheteurs uniquement, pas l'admin) -->
     <nav class="site-nav">
       <div class="container d-flex">
-        <a class="nav-nouveau" href="index.php?controller=produit&amp;action=index&amp;nouveau=1">Nouveautés</a>
-        <a class="text-danger fw-bold" href="index.php?controller=produit&amp;action=index&amp;promo=1">Promotions</a>
+        <a class="nav-nouveau" href="index.php?controller=produit&amp;action=index&amp;nouveau=1#nos-produits">Nouveautés</a>
+        <a class="text-danger fw-bold" href="index.php?controller=produit&amp;action=index&amp;promo=1#nos-produits">Promotions</a>
         <?php foreach ($categoriesMenu as $cat): ?>
-          <a href="index.php?controller=produit&amp;action=index&amp;categorie=<?= $cat['code'] ?>"><?= $cat['nom'] ?></a>
+          <a href="index.php?controller=produit&amp;action=index&amp;categorie=<?= $cat['code'] ?>#nos-produits"><?= $cat['nom'] ?></a>
         <?php endforeach; ?>
       </div>
     </nav>

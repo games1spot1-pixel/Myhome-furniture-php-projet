@@ -22,6 +22,12 @@
            value="<?= $produit['prix'] ?? '' ?>">
   </div>
   <div class="col-md-4">
+    <label class="form-label" for="prix_barre">Prix d'origine (DT, si promotion)</label>
+    <input class="form-control" id="prix_barre" name="prix_barre" type="number" step="0.01" min="0"
+           value="<?= $produit['prix_barre'] ?? '' ?>">
+    <div class="form-text">Affiché barré à côté du prix quand « En promotion » est coché (doit être supérieur au prix).</div>
+  </div>
+  <div class="col-md-4">
     <label class="form-label" for="qte">Quantité en stock</label>
     <input class="form-control" id="qte" name="qte" type="number" min="0"
            value="<?= $produit['qte'] ?? 0 ?>">

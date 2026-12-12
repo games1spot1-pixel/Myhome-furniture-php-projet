@@ -62,25 +62,28 @@ class ProduitModel extends Model
     }
 
     // ---- Back Office : creation / modification ----
-    // $data cles : designation, description, prix, qte, code_categorie, photo, disponible, promotion, est_nouveau (+ code si modification)
+    // $data cles : designation, description, prix, prix_barre, qte, code_categorie, photo, disponible, promotion, est_nouveau (+ code si modification)
+    // prix_barre = prix d'origine affiche barre quand promotion = 1 (null sinon, ou si <= prix)
     public function save(array $data): void
     {
+        $prixBarre = (!empty($data['promotion']) && !empty($data['prix_barre']) && (float) $data['prix_barre'] > (float) $data['prix'])
+            ? (float) $data['prix_barre'] : null;
         if (!empty($data['code'])) {
             $stmt = $this->pdo->prepare(
-                'UPDATE produit SET designation = ?, description = ?, prix = ?, qte = ?, code_categorie = ?,
+                'UPDATE produit SET designation = ?, description = ?, prix = ?, prix_barre = ?, qte = ?, code_categorie = ?,
                  photo = ?, disponible = ?, promotion = ?, est_nouveau = ? WHERE code = ?'
             );
             $stmt->execute([
-                $data['designation'], $data['description'] ?? '', $data['prix'], $data['qte'], $data['code_categorie'],
+                $data['designation'], $data['description'] ?? '', $data['prix'], $prixBarre, $data['qte'], $data['code_categorie'],
                 $data['photo'], $data['disponible'], $data['promotion'], $data['est_nouveau'] ?? 0, $data['code'],
             ]);
         } else {
             $stmt = $this->pdo->prepare(
-                'INSERT INTO produit (designation, description, prix, qte, code_categorie, photo, disponible, promotion, est_nouveau)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO produit (designation, description, prix, prix_barre, qte, code_categorie, photo, disponible, promotion, est_nouveau)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
-                $data['designation'], $data['description'] ?? '', $data['prix'], $data['qte'], $data['code_categorie'],
+                $data['designation'], $data['description'] ?? '', $data['prix'], $prixBarre, $data['qte'], $data['code_categorie'],
                 $data['photo'], $data['disponible'], $data['promotion'], $data['est_nouveau'] ?? 0,
             ]);
         }

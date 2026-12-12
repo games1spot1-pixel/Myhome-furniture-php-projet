@@ -3,7 +3,7 @@
 <footer class="site-footer mt-5">
   <div class="container py-4 d-flex flex-wrap justify-content-between gap-3">
     <div>
-      <div class="logo text-white">MY<span>HOME</span></div>
+      <div class="logo logo-footer">MY<span>HOME</span></div>
       <small>Meubles &amp; Décoration — boutique en ligne </small>
     </div>
     <div class="d-flex gap-3 align-items-center">
@@ -16,7 +16,7 @@
 
 <?php if (empty($utilisateur) || $utilisateur['role'] !== 'admin'): ?>
 <!-- Assistant d'achat : overlay facon Kekari AI (accueil -> conversation + produits -> tiroir panier) -->
-<button id="chatBtn" class="chat-fab" type="button">Assistant MyHome</button>
+<button id="chatBtn" class="chat-fab" type="button" aria-label="Ouvrir l'assistant d'achat"><span class="fab-label">Assistant MyHome</span><span class="fab-icon">&#10022;</span></button>
 
 <div id="chatOverlay" class="chat-overlay d-none">
   <div class="chat-shell">
@@ -106,7 +106,65 @@ function fermerChat() {
     chatOverlay.classList.add("d-none");
     document.body.style.overflow = "";
 }
-document.getElementById("chatBtn").addEventListener("click", ouvrirChat);
+// Deplacement au doigt / a la souris : glisser le bouton ou on veut.
+// Un vrai deplacement (plus de 6 px) annule le clic ; la position est memorisee (cookie 30 jours).
+const chatBtnEl = document.getElementById("chatBtn");
+(function placerBouton() {
+    try {
+        const pos = JSON.parse(document.cookie.split("; ").find(function (c) { return c.startsWith("chat_pos="); })?.split("=").slice(1).join("=") || "null");
+        if (pos && isFinite(pos.x) && isFinite(pos.y)) {
+            chatBtnEl.style.left = pos.x + "px";
+            chatBtnEl.style.top = pos.y + "px";
+            chatBtnEl.style.right = "auto";
+            chatBtnEl.style.bottom = "auto";
+        }
+    } catch (e) { /* position ignoree */ }
+})();
+let chatDeplacement = null;
+chatBtnEl.addEventListener("pointerdown", function (e) {
+    const r = chatBtnEl.getBoundingClientRect();
+    chatDeplacement = { departX: e.clientX, departY: e.clientY, origX: r.left, origY: r.top, bouge: false };
+    chatBtnEl.setPointerCapture(e.pointerId);
+});
+chatBtnEl.addEventListener("pointermove", function (e) {
+    if (!chatDeplacement) { return; }
+    const dx = e.clientX - chatDeplacement.departX;
+    const dy = e.clientY - chatDeplacement.departY;
+    if (Math.abs(dx) + Math.abs(dy) > 6) { chatDeplacement.bouge = true; }
+    if (chatDeplacement.bouge) {
+        chatBtnEl.classList.add("en-cours-de-deplacement");
+        const maxX = window.innerWidth - chatBtnEl.offsetWidth;
+        const maxY = window.innerHeight - chatBtnEl.offsetHeight;
+        chatBtnEl.style.left = Math.max(0, Math.min(maxX, chatDeplacement.origX + dx)) + "px";
+        chatBtnEl.style.top = Math.max(0, Math.min(maxY, chatDeplacement.origY + dy)) + "px";
+        chatBtnEl.style.right = "auto";
+        chatBtnEl.style.bottom = "auto";
+    }
+});
+chatBtnEl.addEventListener("pointerup", function () {
+    if (!chatDeplacement) { return; }
+    chatBtnEl.classList.remove("en-cours-de-deplacement");
+    if (chatDeplacement.bouge) {
+        const r = chatBtnEl.getBoundingClientRect();
+        document.cookie = "chat_pos=" + encodeURIComponent(JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })) + "; max-age=" + (86400 * 30) + "; path=/";
+        chatBtnEl.dataset.venaitDeBouger = "1";
+    }
+    chatDeplacement = null;
+});
+chatBtnEl.addEventListener("pointercancel", function () {
+    chatBtnEl.classList.remove("en-cours-de-deplacement");
+    chatDeplacement = null;
+});
+chatBtnEl.addEventListener("click", function (e) {
+    // Apres un glisser, le navigateur declenche quand meme un clic : on l'ignore.
+    if (chatBtnEl.dataset.venaitDeBouger) {
+        delete chatBtnEl.dataset.venaitDeBouger;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+    }
+    ouvrirChat();
+});
 document.getElementById("chatClose").addEventListener("click", fermerChat);
 document.getElementById("chatReset").addEventListener("click", function () {
     chatMessages.innerHTML = "";
@@ -124,7 +182,8 @@ function echapperChat(txt) {
 function ajouterMessage(texte, classe) {
     const div = document.createElement("div");
     div.className = "chat-msg " + classe;
-    div.textContent = texte;
+    // Le modele IA peut repondre en markdown : on retire les ** pour un affichage propre
+    div.textContent = classe === "chat-bot" ? String(texte).replace(/\*\*/g, "").replace(/`/g, "") : texte;
     chatMessages.appendChild(div);
     chatMessages.scrollTop = chatMessages.scrollHeight;
     return div;
@@ -143,7 +202,7 @@ function afficherProduitsChat(produits) {
           <div class="chat-body">
             <span class="chat-card-cat">${echapperChat(p.nom_categorie)}</span>
             <h3>${echapperChat(p.designation)}</h3>
-            <div><strong class="price">${p.prix} DT</strong>
+            <div>${p.promotion == 1 && p.prix_barre ? '<span class="price-old">' + p.prix_barre + ' DT</span> ' : ''}<strong class="price">${p.prix} DT</strong>
               ${p.promotion == 1 ? '<span class="badge-promo">Promo</span>' : ''}${p.est_nouveau_affichage == 1 ? ' <span class="badge-nouveau">Nouveau</span>' : ''}</div>
             <div class="d-flex gap-1 mt-auto">
               <a class="btn btn-outline-secondary btn-sm" href="index.php?controller=produit&action=detail&code=${p.code}">Voir détail</a>
