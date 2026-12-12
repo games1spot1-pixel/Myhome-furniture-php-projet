@@ -12,12 +12,14 @@ class ProduitController extends Controller
             $categories = (new CategorieModel())->findAll();
             $codeCat    = isset($_GET['categorie']) ? (int) $_GET['categorie'] : 0;
             $promo      = (isset($_GET['promo']) && (int) $_GET['promo'] === 1) ? 1 : 0;
-            $produits   = (new ProduitModel())->search($codeCat, '', $promo);
+            $nouveau    = (isset($_GET['nouveau']) && (int) $_GET['nouveau'] === 1) ? 1 : 0;
+            $produits   = (new ProduitModel())->search($codeCat, '', $promo, $nouveau);
         } catch (PDOException $e) {
             $categories = [];
             $produits   = [];
             $codeCat    = 0;
             $promo      = 0;
+            $nouveau    = 0;
             $message    = ['danger', 'Impossible de charger les produits.'];
         }
 
@@ -27,6 +29,7 @@ class ProduitController extends Controller
             'categories' => $categories,
             'codeCat'    => $codeCat,
             'promo'      => $promo,
+            'nouveau'    => $nouveau,
             'message'    => $message ?? ($_SESSION['message'] ?? null),
         ]);
     }
@@ -57,9 +60,10 @@ class ProduitController extends Controller
         $mot      = isset($_GET['q']) ? trim($_GET['q']) : '';
         // (int) indispensable : le JS envoie toujours promo=0 ou promo=1, isset() seul vaudrait toujours true
         $promo    = (isset($_GET['promo']) && (int) $_GET['promo'] === 1) ? 1 : 0;
+        $nouveau  = (isset($_GET['nouveau']) && (int) $_GET['nouveau'] === 1) ? 1 : 0;
         $produits = [];
         try {
-            $produits = (new ProduitModel())->search($codeCat, $mot, $promo);
+            $produits = (new ProduitModel())->search($codeCat, $mot, $promo, $nouveau);
         } catch (PDOException $e) {
             $produits = [];
         }
@@ -100,6 +104,7 @@ class ProduitController extends Controller
             // Disponibilite DERIVEE de la quantite : plus de case a cocher cote admin.
             'disponible'     => ((int) ($_POST['qte'] ?? 0)) > 0 ? 1 : 0,
             'promotion'      => isset($_POST['promotion']) ? 1 : 0,
+            'est_nouveau'    => isset($_POST['est_nouveau']) ? 1 : 0,
         ];
 
         // Photo chargee par l'admin (formulaire multipart) : on la valide puis on la range

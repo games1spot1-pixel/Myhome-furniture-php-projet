@@ -35,7 +35,7 @@ class ChatController extends Controller
             $code = (int) $resultat['erreur'];
             $detail = $code === 0
                 ? 'connexion au service IA impossible (réseau ou délai dépassé)'
-                : 'erreur HTTP ' . $code . ($code === 401 ? ' : clé API refusée, vérifiez config/ai.php' : ' du service IA');
+                : 'erreur HTTP ' . $code . ($code === 401 ? ' : clé API refusée, vérifiez .env' : ' du service IA');
             $resultat = [
                 'message'        => "Désolé, l'assistant IA est momentanément indisponible ($detail). Réessayez dans un instant.",
                 'interpretation' => '',

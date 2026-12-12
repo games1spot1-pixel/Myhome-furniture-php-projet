@@ -64,6 +64,11 @@ a:hover{color:var(--bordeaux2);text-decoration:underline;}
 .price{color:var(--bordeaux);font-weight:bold;font-size:1.15rem;}
 .badge-promo{background:#c0392b;color:#fff;font-family:Arial,sans-serif;font-size:.75rem;
   padding:.2rem .55rem;border-radius:1rem;}
+/* Badge Nouveau : sarcelle (teal), volontairement different du rouge Promo */
+.badge-nouveau{background:#0f766e;color:#fff;font-family:Arial,sans-serif;font-size:.75rem;font-weight:bold;
+  padding:.2rem .55rem;border-radius:1rem;}
+/* Lien Nouveautes dans la navigation : sarcelle aussi, pour rappeler le badge */
+.nav-nouveau{color:#0f766e !important;font-weight:bold;}
 .btn-add{background:var(--bordeaux);color:#fff;border:none;font-family:Arial,sans-serif;width:100%;}
 .btn-add:hover{background:var(--bordeaux2);color:#fff;}
 .btn-add:disabled{background:#b8a79c;}

@@ -9,6 +9,9 @@
     <?php if ($produit['promotion']): ?>
       <span class="badge-promo">En promotion</span>
     <?php endif; ?>
+    <?php if ($produit['est_nouveau_affichage']): ?>
+      <span class="badge-nouveau">Nouveau</span>
+    <?php endif; ?>
     <p class="mt-3"><span class="price fs-3"><?= $produit['prix'] ?> DT</span></p>
     <p>Référence : <strong><?= $produit['code'] ?></strong></p>
     <p>Stock disponible : <strong><?= $produit['qte'] ?></strong></p>

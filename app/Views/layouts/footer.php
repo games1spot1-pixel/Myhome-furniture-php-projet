@@ -144,7 +144,7 @@ function afficherProduitsChat(produits) {
             <span class="chat-card-cat">${echapperChat(p.nom_categorie)}</span>
             <h3>${echapperChat(p.designation)}</h3>
             <div><strong class="price">${p.prix} DT</strong>
-              ${p.promotion == 1 ? '<span class="badge-promo">Promo</span>' : ''}</div>
+              ${p.promotion == 1 ? '<span class="badge-promo">Promo</span>' : ''}${p.est_nouveau_affichage == 1 ? ' <span class="badge-nouveau">Nouveau</span>' : ''}</div>
             <div class="d-flex gap-1 mt-auto">
               <a class="btn btn-outline-secondary btn-sm" href="index.php?controller=produit&action=detail&code=${p.code}">Voir détail</a>
               <form class="chat-ajout" action="index.php" method="post">

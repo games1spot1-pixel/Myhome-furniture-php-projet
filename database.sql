@@ -37,6 +37,8 @@ CREATE TABLE produit (
     photo          VARCHAR(500) NOT NULL DEFAULT '',
     disponible     TINYINT(1) NOT NULL DEFAULT 1,
     promotion      TINYINT(1) NOT NULL DEFAULT 0,
+    est_nouveau    TINYINT(1) NOT NULL DEFAULT 0,  -- force le badge "Nouveau" (en plus de la regle 30 jours)
+    cree_le        DATE NOT NULL DEFAULT (CURDATE()),
     CONSTRAINT fk_produit_categorie FOREIGN KEY (code_categorie)
         REFERENCES categorie(code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -84,49 +86,49 @@ INSERT INTO categorie (nom, description) VALUES
 
 -- ---------------- Produits ----------------
 -- prix = prix promo affiche, qte = stock, disponible/promo = 1/0
-INSERT INTO produit (designation, description, prix, qte, code_categorie, photo, disponible, promotion) VALUES
+INSERT INTO produit (designation, description, prix, qte, code_categorie, photo, disponible, promotion, est_nouveau, cree_le) VALUES
  ('Canapé sectionnel modulaire Racine en velours côtelé avec ottomane',
   'Canapé sectionnel modulaire en L composé de plusieurs modules et livré avec une ottomane assortie. Revêtement en velours côtelé doux, assise profonde et dossier incliné, pensé pour se détendre à plusieurs dans le salon, télévision ou discussion. Style contemporain chaleureux, modules réarrangeables selon la pièce.',
-  1099.00, 6, 1, 'assets/img/produits/p1.jpg', 1, 1),
+  1099.00, 6, 1, 'assets/img/produits/p1.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Canapé sectionnel Tacoma en L avec chaise longue incurvée',
   'Canapé sectionnel en L avec chaise longue incurvée intégrée permettant de s''allonger confortablement pour regarder la télévision ou se reposer à deux. Revêtement en tissu, lignes arrondies, esprit cocooning adapté au salon familial, bon compromis entre place assise et détente prolongée.',
-  639.00, 8, 1, 'assets/img/produits/p2.jpg', 1, 1),
+  639.00, 8, 1, 'assets/img/produits/p2.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Canapé sectionnel modulaire Chelsea en L capitonné en tissu chenille avec ottomane',
   'Canapé sectionnel modulaire en L au tissu chenille capitonné, livré avec ottomane. Assises et dossiers généreux pour les grands salons et les familles, toucher doux du chenille, silhouette tuftée élégante qui convient aux intérieurs modernes comme classiques.',
-  729.00, 5, 1, 'assets/img/produits/p3.jpg', 1, 0),
+  729.00, 5, 1, 'assets/img/produits/p3.jpg', 1, 0, 1, CURDATE() - INTERVAL 60 DAY),
  ('Chaises de salle à manger Ann capitonnées à dossier haut (jeu de 4)',
   'Jeu de 4 chaises de salle à manger à dossier haut capitonné et pieds en métal noir. Assise rembourrée confortable pour les repas longs, finition effet daim qui s''accorde avec les tables en bois et les salles à manger contemporaines.',
-  129.00, 14, 2, 'assets/img/produits/p4.jpg', 1, 1),
+  129.00, 14, 2, 'assets/img/produits/p4.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Tabourets de bar pivotants Haseeb 26" en tissu (jeu de 2)',
   'Jeu de 2 tabourets de bar pivotants hauteur comptoir (26 pouces) en tissu, assise rembourrée et dossier enveloppant. Idéals pour un îlot de cuisine ou un coin repas informel, pivotement pratique au quotidien.',
-  169.00, 20, 2, 'assets/img/produits/p5.jpg', 1, 0),
+  169.00, 20, 2, 'assets/img/produits/p5.jpg', 1, 0, 0, CURDATE() - INTERVAL 60 DAY),
  ('Tabourets de bar pivotants Charlton 26" aux pieds en métal noyer (jeu de 2)',
   'Jeu de 2 tabourets de bar pivotants hauteur comptoir (26 pouces) aux pieds en métal effet noyer. Tissu rembourré brun vintage, assise pivotante pratique autour d''un îlot ou d''un bar.',
-  169.00, 12, 2, 'assets/img/produits/p6.jpg', 1, 1),
+  169.00, 12, 2, 'assets/img/produits/p6.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Îlot de cuisine Alcamo 54" avec placards et porte-épices',
   'Îlot de cuisine de 54 pouces avec placards de rangement fermés et porte-épices intégré. Apporte un plan de travail supplémentaire et du rangement organisé pour cuisiner à plusieurs, dans une cuisine ouverte sur le séjour.',
-  239.00, 4, 2, 'assets/img/produits/p7.jpg', 1, 0),
+  239.00, 4, 2, 'assets/img/produits/p7.jpg', 1, 0, 1, CURDATE() - INTERVAL 60 DAY),
  ('Lit double Adelia en bambou massif à lattes avec tête et pied de lit',
   'Cadre de lit double en bambou massif avec tête et pied de lit à lattes. Structure en bois naturel au style apaisant, sommier à lattes intégré, adapté aux chambres sobres et lumineuses, montage simple.',
-  279.00, 9, 3, 'assets/img/produits/p8.jpg', 1, 1),
+  279.00, 9, 3, 'assets/img/produits/p8.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Lit king size Alise bas capitonné avec tête de lit boutonnée',
   'Cadre de lit king size au profil bas, tête de lit capitonnée et boutonnée en tissu. Silhouette épurée et confortable pour une chambre parentale moderne, espace de couchage généreux pour deux personnes.',
-  449.00, 3, 3, 'assets/img/produits/p9.jpg', 1, 1),
+  449.00, 3, 3, 'assets/img/produits/p9.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Table de chevet Aina 22" en rotin avec tiroir et étagère ouverte',
   'Table de chevet en rotin de 22 pouces avec un tiroir et une étagère ouverte. Format compact pour les petites chambres, esprit naturel et léger, pratique pour poser livre, lampe et téléphone près du lit.',
-  79.00, 25, 3, 'assets/img/produits/p10.jpg', 1, 0),
+  79.00, 25, 3, 'assets/img/produits/p10.jpg', 1, 0, 0, CURDATE() - INTERVAL 60 DAY),
  ('Vanité de salle de bain moderne avec miroir ovale',
   'Meuble de salle de bain moderne avec miroir ovale et vasque intégrée au design marbré. Apporte du rangement pour les produits de toilette et un point focal lumineux, adapté aux salles de bain contemporaines.',
-  549.00, 4, 4, 'assets/img/produits/p11.jpg', 1, 1),
+  549.00, 4, 4, 'assets/img/produits/p11.jpg', 1, 1, 1, CURDATE() - INTERVAL 60 DAY),
  ('Chaise de bureau Alintoner réglable beige',
   'Chaise de bureau réglable en tissu beige, assise rembourrée pensée pour les longues sessions de télétravail. Hauteur ajustable, teinte douce qui s''intègre aux bureaux clairs et aux espaces de travail à domicile.',
-  89.00, 30, 5, 'assets/img/produits/p12.jpg', 1, 1),
+  89.00, 30, 5, 'assets/img/produits/p12.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Meuble TV Amsterdam 78" en bois style mid-century avec placards',
   'Meuble TV long de 78 pouces en bois au style mid-century, avec placards de rangement fermés. Longueur adaptée aux grands écrans, esthétique chaleureuse qui structure le mur du salon tout en cachant câbles et accessoires.',
-  279.00, 7, 6, 'assets/img/produits/p13.jpg', 1, 1),
+  279.00, 7, 6, 'assets/img/produits/p13.jpg', 1, 1, 0, CURDATE() - INTERVAL 60 DAY),
  ('Buffet Arona 48" à 6 tiroirs aux façades à motif losange 3D',
   'Buffet de 48 pouces à six tiroirs aux façades à motif losange en relief. Grand volume de rangement pour la salle à manger ou l''entrée, pièce statement qui sert aussi de support pour vaisselle ou décoration.',
-  289.00, 5, 6, 'assets/img/produits/p14.jpg', 1, 0);
+  289.00, 5, 6, 'assets/img/produits/p14.jpg', 1, 0, 0, CURDATE() - INTERVAL 60 DAY);
 
 -- ---------------- Utilisateurs (password_hash) ----------------
 INSERT INTO utilisateur (nom, email, mdp, role) VALUES

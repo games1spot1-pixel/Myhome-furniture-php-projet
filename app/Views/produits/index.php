@@ -21,7 +21,7 @@
     <div class="col-md-4">
       <label class="form-label" for="selCategorie">Catégorie</label>
       <select id="selCategorie" class="form-select" onchange="chercherProduits()">
-        <option value="0">Toutes les categories</option>
+        <option value="0">Toutes les catégories</option>
         <?php foreach ($categories as $cat): ?>
           <option value="<?= $cat['code'] ?>" <?= ($codeCat == $cat['code']) ? 'selected' : '' ?>>
             <?= $cat['nom'] ?>
@@ -34,16 +34,21 @@
       <input id="txtRecherche" class="form-control" type="text" placeholder="Ex : canapé, velours, lit..."
              oninput="chercherProduits()">
     </div>
-    <div class="col-md-3 form-check ps-5 pb-2">
+    <div class="col-md-3 form-check ps-md-5 pb-2">
       <input id="chkPromo" class="form-check-input" type="checkbox" <?= $promo ? 'checked' : '' ?>
              onchange="chercherProduits()">
       <label class="form-check-label" for="chkPromo">Promotions seulement</label>
+      <div class="mt-1">
+        <input id="chkNouveau" class="form-check-input" type="checkbox" <?= ($nouveau ?? 0) ? 'checked' : '' ?>
+               onchange="document.getElementById('resultat').dataset.nouveau = this.checked ? 1 : 0; chercherProduits()">
+        <label class="form-check-label" for="chkNouveau">Nouveautés seulement</label>
+      </div>
     </div>
   </div>
 </div>
 
 <!-- Zone mise a jour par AJAX (au chargement : rendue par PHP, puis remplacee par fetch) -->
-<div id="resultat" class="row g-4" data-admin="<?= (!empty($utilisateur) && $utilisateur['role'] === 'admin') ? 1 : 0 ?>">
+<div id="resultat" class="row g-4" data-admin="<?= (!empty($utilisateur) && $utilisateur['role'] === 'admin') ? 1 : 0 ?>" data-nouveau="<?= $nouveau ?? 0 ?>">
   <?php foreach ($produits as $p): ?>
     <div class="col-sm-6 col-lg-3">
       <article class="product-card">
@@ -51,7 +56,10 @@
           <img loading="lazy" src="<?= $p['photo'] ?>" alt="<?= $p['designation'] ?>">
         </a>
         <div class="card-body">
-          <?php if ($p['promotion']): ?><span><span class="badge-promo">Promo</span></span><?php endif; ?>
+          <span>
+            <?php if ($p['promotion']): ?><span class="badge-promo">Promo</span><?php endif; ?>
+            <?php if ($p['est_nouveau_affichage']): ?><span class="badge-nouveau">Nouveau</span><?php endif; ?>
+          </span>
           <span class="cat-name"><?= $p['nom_categorie'] ?></span>
           <a class="designation" href="index.php?controller=produit&amp;action=detail&amp;code=<?= $p['code'] ?>"><?= $p['designation'] ?></a>
           <div><span class="price"><?= $p['prix'] ?> DT</span></div>
@@ -87,7 +95,7 @@
   <?php endforeach; ?>
 </div>
 <?php if (empty($produits)): ?>
-  <p id="aucunProduit" class="mt-3">Aucun produit trouve.</p>
+  <p id="aucunProduit" class="mt-3">Aucun produit trouvé.</p>
 <?php endif; ?>
 
 <script>
@@ -132,7 +140,7 @@ function afficherProduits(produits) {
               <img loading="lazy" src="${echapper(p.photo)}" alt="${echapper(p.designation)}">
             </a>
             <div class="card-body">
-              ${p.promotion == 1 ? '<span><span class="badge-promo">Promo</span></span>' : ''}
+              <span>${p.promotion == 1 ? '<span class="badge-promo">Promo</span>' : ''}${p.est_nouveau_affichage == 1 ? ' <span class="badge-nouveau">Nouveau</span>' : ''}</span>
               <span class="cat-name">${echapper(p.nom_categorie)}</span>
               <a class="designation" href="index.php?controller=produit&action=detail&code=${p.code}">${echapper(p.designation)}</a>
               <div><span class="price">${p.prix} DT</span></div>
@@ -143,7 +151,7 @@ function afficherProduits(produits) {
         </div>`;
     }
     document.getElementById("resultat").innerHTML =
-        cartes || '<p class="mt-3">Aucun produit trouve.</p>';
+        cartes || '<p class="mt-3">Aucun produit trouvé.</p>';
 }
 
 async function chercherProduits() {
@@ -154,6 +162,7 @@ async function chercherProduits() {
             categorie: document.getElementById("selCategorie").value,
             q: document.getElementById("txtRecherche").value.trim(),
             promo: document.getElementById("chkPromo").checked ? 1 : 0,
+            nouveau: document.getElementById("resultat").dataset.nouveau || 0,
         });
         const url = "index.php?" + params.toString();
         const response = await fetch(url);

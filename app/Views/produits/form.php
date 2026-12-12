@@ -51,10 +51,18 @@
   <div class="col-12">
     <p class="form-text mb-0">Disponibilité : automatique selon le stock (disponible si quantité &gt; 0).</p>
   </div>
-  <div class="col-md-6 form-check ps-5">
+  <div class="col-md-4 form-check ps-5">
     <input class="form-check-input" type="checkbox" id="promotion" name="promotion"
            <?= (isset($produit) && $produit['promotion']) ? 'checked' : '' ?>>
     <label class="form-check-label" for="promotion">En promotion</label>
+  </div>
+  <div class="col-md-4 form-check ps-5">
+    <input class="form-check-input" type="checkbox" id="est_nouveau" name="est_nouveau"
+           <?= (isset($produit) && $produit['est_nouveau']) ? 'checked' : '' ?>>
+    <label class="form-check-label" for="est_nouveau">Forcer le badge « Nouveau »</label>
+  </div>
+  <div class="col-12">
+    <p class="form-text mb-0">Nouveauté automatique : badge « Nouveau » pendant 30 jours après la création du produit (cette case le force en permanence).</p>
   </div>
   <div class="col-12">
     <button class="btn btn-dark" type="submit">Enregistrer</button>
